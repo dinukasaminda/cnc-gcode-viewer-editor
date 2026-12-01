@@ -1,5 +1,5 @@
 {
-  "name": "nc-gode-viewer",
+  "name": "dhorix-prints",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -8,9 +8,17 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test:sample": "node scripts/test-sample.mjs && node scripts/sim-sample.mjs && node scripts/test-rewrite.mjs"
+    "test:sample": "node scripts/test-sample.mjs && node scripts/sim-sample.mjs && node scripts/test-rewrite.mjs",
+    "test:hirth": "node scripts/test-hirth.ts",
+    "tauri": "tauri",
+    "desktop:dev": "tauri dev",
+    "desktop:build": "tauri build",
+    "desktop:install": "tauri build --bundles app && rm -rf \"/Applications/Dhorix Prints.app\" && ditto \"src-tauri/target/release/bundle/macos/Dhorix Prints.app\" \"/Applications/Dhorix Prints.app\""
   },
   "dependencies": {
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-dialog": "^2.9.0",
+    "@tauri-apps/plugin-fs": "^2.8.0",
     "@types/three": "^0.186.0",
     "fflate": "^0.8.3",
     "meshoptimizer": "^1.3.0",
@@ -19,6 +27,7 @@
     "three": "^0.186.1"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0",
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",

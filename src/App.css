@@ -1790,3 +1790,617 @@ label.check input {
   padding: 0.05rem 0.35rem;
   flex-shrink: 0;
 }
+
+/* ---------- App shell: brand + home ---------- */
+
+button.tool-switcher-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 0.25rem 0.5rem;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+button.tool-switcher-brand.active {
+  border-color: var(--border);
+  background: var(--panel-2);
+}
+
+.brand-glyph {
+  display: grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 0.3rem;
+  background: linear-gradient(145deg, #e0a050, #b0662a);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.tool-switcher-tabs {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tool-loading {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.home {
+  height: 100%;
+  overflow-y: auto;
+  padding: clamp(1.25rem, 4vw, 3rem) clamp(1rem, 4vw, 3rem) 2rem;
+  background:
+    radial-gradient(900px 420px at 10% -10%, rgba(224, 160, 80, 0.12), transparent 60%),
+    radial-gradient(900px 420px at 100% 0%, rgba(61, 156, 240, 0.12), transparent 60%),
+    var(--bg);
+}
+
+.home-hero {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  max-width: 1100px;
+  margin: 0 auto 1.75rem;
+}
+
+.home-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 0.8rem;
+  background: linear-gradient(145deg, #e0a050, #b0662a);
+  color: #fff;
+  font-size: 1.6rem;
+  font-weight: 700;
+  box-shadow: 0 10px 30px rgba(224, 160, 80, 0.25);
+}
+
+.home-hero h1 {
+  margin: 0;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.home-hero p {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.home-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.home-card {
+  --card-accent: var(--accent);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.85rem;
+  min-height: 210px;
+  padding: 1.1rem 1.1rem 1rem;
+  text-align: left;
+  border-radius: 0.75rem;
+  border: 1px solid var(--border);
+  background: linear-gradient(180deg, #151d27, #10161e);
+  color: var(--text);
+  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.home-card:hover:not(:disabled),
+.home-card:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--card-accent);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35), 0 0 0 1px var(--card-accent) inset;
+  outline: none;
+}
+
+.home-card-icon {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 0.6rem;
+  color: var(--card-accent);
+  background: color-mix(in srgb, var(--card-accent) 14%, transparent);
+}
+
+.home-card-icon svg {
+  width: 2rem;
+  height: 2rem;
+}
+
+.home-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  flex: 1;
+}
+
+.home-card-cat {
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+.home-card-title {
+  font-size: 1.08rem;
+  font-weight: 600;
+}
+
+.home-card-text {
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.home-card-go {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--card-accent);
+}
+
+.home-foot {
+  max-width: 1100px;
+  margin: 1.5rem auto 0;
+}
+
+@media (max-width: 700px) {
+  .tool-tab-label {
+    display: none;
+  }
+}
+
+/* ---------- Hirth coupling ---------- */
+
+.workspace-hirth {
+  grid-template-columns: minmax(300px, 22vw) 1fr minmax(320px, 24vw);
+}
+
+.hirth-main {
+  grid-template-rows: auto 1fr auto;
+}
+
+.hirth-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+  padding: 0.45rem 0.65rem;
+  border-bottom: 1px solid var(--border);
+  background: #0e141c;
+}
+
+.hirth-toolbar .check,
+.hirth-field.check,
+label.check {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  color: var(--text);
+  font-size: 0.78rem;
+}
+
+.hirth-toolbar .check input {
+  width: auto;
+}
+
+.hirth-seg {
+  display: inline-flex;
+}
+
+.hirth-seg button {
+  border-radius: 0;
+  font-size: 0.78rem;
+  padding: 0.3rem 0.65rem;
+}
+
+.hirth-seg button + button {
+  margin-left: -1px;
+}
+
+.hirth-seg button:first-child {
+  border-radius: 0.3rem 0 0 0.3rem;
+}
+
+.hirth-seg button:last-child {
+  border-radius: 0 0.3rem 0.3rem 0;
+}
+
+.hirth-stage {
+  min-height: 280px;
+}
+
+.hirth-viewport {
+  position: absolute;
+  inset: 0;
+}
+
+.hirth-viewport canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+}
+
+.hirth-stale {
+  position: absolute;
+  top: 0.6rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.4rem 0.75rem;
+  border-radius: 0.3rem;
+  background: rgba(240, 113, 120, 0.15);
+  border: 1px solid var(--err);
+  color: #ffd2d5;
+  font-size: 0.78rem;
+  pointer-events: none;
+}
+
+.hirth-stale-inline {
+  margin: 0 0 0.6rem;
+  color: var(--err);
+  font-size: 0.75rem;
+}
+
+.hirth-assembly {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.2rem;
+  padding: 0.55rem 0.75rem;
+  border-top: 1px solid var(--border);
+  background: #0e141c;
+}
+
+.hirth-index {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.hirth-index > button {
+  width: 2rem;
+  height: 2rem;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.hirth-index-read {
+  display: flex;
+  flex-direction: column;
+  min-width: 9.5rem;
+}
+
+.hirth-slider {
+  flex: 1;
+  min-width: 220px;
+  margin: 0;
+  color: var(--text);
+}
+
+.hirth-field {
+  margin-bottom: 0.35rem;
+}
+
+.hirth-field-label {
+  color: var(--text);
+  font-size: 0.75rem;
+}
+
+.hirth-field.has-error input {
+  border-color: var(--err);
+  background: #2a1619;
+}
+
+.hirth-hint {
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
+.hirth-err {
+  font-size: 0.68rem;
+  color: var(--err);
+  line-height: 1.3;
+}
+
+.hirth-readonly {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.2rem;
+  padding: 0.3rem 0.5rem;
+  border: 1px dashed var(--border);
+  border-radius: 0.3rem;
+  margin-bottom: 0.35rem;
+}
+
+.hirth-span2 {
+  grid-column: 1 / -1;
+}
+
+.hirth-collapse {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border-color: transparent;
+  padding-left: 0;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.hirth-issues {
+  max-height: none;
+}
+
+.hirth-fix {
+  margin-top: 0.2rem;
+  color: var(--muted);
+}
+
+.hirth-results .kv {
+  font-size: 0.78rem;
+}
+
+.mono-dd dd {
+  font-family: var(--mono);
+  text-align: right;
+}
+
+.hirth-hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.hirth-hero > div {
+  display: flex;
+  flex-direction: column;
+  padding: 0.5rem 0.6rem;
+  border-radius: 0.35rem;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+}
+
+.hirth-hero strong {
+  font-size: 1.35rem;
+  color: #f3c68a;
+}
+
+.hirth-ok {
+  color: var(--ok);
+}
+
+.hirth-bad {
+  color: var(--err);
+}
+
+.hirth-table-wrap {
+  overflow-x: auto;
+}
+
+.hirth-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.74rem;
+}
+
+.hirth-table th,
+.hirth-table td {
+  padding: 0.22rem 0.3rem;
+  border-bottom: 1px solid #1c2633;
+  white-space: nowrap;
+}
+
+.hirth-table thead th {
+  text-align: right;
+  font-weight: 600;
+}
+
+.hirth-table tbody th {
+  text-align: left;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.hirth-table td {
+  text-align: right;
+  font-family: var(--mono);
+}
+
+.hirth-chart {
+  margin: 0;
+}
+
+.hirth-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #0e141c;
+  border: 1px solid var(--border);
+  border-radius: 0.3rem;
+}
+
+.hirth-chart figcaption {
+  margin-top: 0.35rem;
+  line-height: 1.4;
+}
+
+/* Stack controls → viewport → results on narrow screens instead of hiding panels. */
+@media (max-width: 1100px) {
+  .tool-hirth .workspace-hirth {
+    grid-template-columns: 1fr;
+    grid-auto-rows: auto;
+    overflow-y: auto;
+  }
+  .tool-hirth .panel.left,
+  .tool-hirth .panel.right {
+    display: block;
+    border: none;
+    border-bottom: 1px solid var(--border);
+    overflow: visible;
+  }
+  .tool-hirth .hirth-main {
+    grid-row: 1;
+    height: 62vh;
+  }
+}
+
+.hirth-warn {
+  color: var(--warn);
+}
+
+.hirth-lift-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.15rem;
+}
+
+.hirth-lift-marks button {
+  padding: 0.12rem 0.45rem;
+  font-size: 0.7rem;
+}
+
+/* ---------- Hirth: Fusion 360 guide ---------- */
+
+.hirth-tabs button {
+  font-weight: 600;
+}
+
+.hirth-guide-wrap {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  background: var(--bg);
+  z-index: 5;
+}
+
+.fusion-guide {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1rem 1.1rem 2rem;
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.fg-head h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.05rem;
+}
+
+.fg-head p {
+  margin: 0 0 1rem;
+}
+
+.fg-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1rem;
+}
+
+.fg-figure {
+  margin: 0 0 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--panel);
+}
+
+.fg-title {
+  margin-bottom: 0.5rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.fg-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #0e141c;
+  border-radius: 0.35rem;
+}
+
+.fg-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.fg-caption {
+  margin: 0.5rem 0 0;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.fg-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 1rem;
+}
+
+.fg-steps section {
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--panel);
+}
+
+.fg-steps h3 {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+}
+
+.fg-steps ol {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.fg-steps li {
+  margin-bottom: 0.4rem;
+}
+
+.fg-steps b {
+  color: #f3c68a;
+  font-family: var(--mono);
+  font-weight: 500;
+}
+
+.fg-grid-top {
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+
+.fg-grid-top .fg-figure:first-child .fg-svg {
+  max-width: 440px;
+  margin: 0 auto;
+}

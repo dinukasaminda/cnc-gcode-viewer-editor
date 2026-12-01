@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { MeshPart } from './meshParts';
+import { saveFile } from './platform';
 
 export const PRINT_CONFIG_URL = '/config/bambu-a1-mini-print.json';
 
@@ -324,11 +325,5 @@ export function buildEstimateGcode(
 }
 
 export function downloadText(filename: string, text: string, mime = 'text/plain') {
-  const blob = new Blob([text], { type: mime });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
+  void saveFile(text, filename, mime);
 }

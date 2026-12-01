@@ -8,6 +8,7 @@ import {
   negativeCutZFromToolDia,
 } from './flatcamHelper';
 import { MM_DECIMALS, formatMm, formatNum } from './format';
+import { saveFile } from './platform';
 
 export interface RewriteParams {
   /** Desired FlatCAM Tool Dia (effective width at cut depth), mm */
@@ -181,13 +182,7 @@ export function rewriteGCodeCutZ(source: string, params: RewriteParams): Rewrite
 }
 
 export function downloadTextFile(filename: string, text: string) {
-  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
+  void saveFile(text, filename, 'text/plain;charset=utf-8');
 }
 
 export function suggestedDownloadName(originalName: string, toolDia: number, cutZ: number): string {

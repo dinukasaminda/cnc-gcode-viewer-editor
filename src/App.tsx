@@ -1,85 +1,99 @@
-import { useEffect, useState } from 'react';
-import {
-  APP_TOOLS,
-  ensureToolUrl,
-  pathForTool,
-  toolFromPathname,
-  type AppToolId,
-} from './core/routing';
-import ImageTo3d from './tools/ImageTo3d';
-import Perfboard from './tools/Perfboard';
-import ModelSimplifier from './tools/ModelSimplifier';
-import PcbGcodeViewer from './tools/PcbGcodeViewer';
+import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react';
+import { APP_TOOLS, canonicalizeUrl, navigate, pathForRoute, readRoute, type AppRoute, type AppToolId } from './core/routing';
+import { APP_NAME, isDesktop } from './core/platform';
+import HomePage from './HomePage';
 import './App.css';
 
-function readTool(): AppToolId {
-  return toolFromPathname(window.location.pathname);
-}
+const TOOL_COMPONENTS: Record<AppToolId, ComponentType> = {
+  hirth: lazy(() => import('./tools/HirthCoupling')),
+  image3d: lazy(() => import('./tools/ImageTo3d')),
+  perfboard: lazy(() => import('./tools/Perfboard')),
+  simplify: lazy(() => import('./tools/ModelSimplifier')),
+  pcb: lazy(() => import('./tools/PcbGcodeViewer')),
+};
 
 export default function App() {
-  const [tool, setToolState] = useState<AppToolId>(readTool);
+  const [route, setRouteState] = useState<AppRoute>(readRoute);
+  // Tools mount on first visit and stay mounted, so switching keeps their state.
+  const [visited, setVisited] = useState<Set<AppToolId>>(() => {
+    const r = readRoute();
+    return new Set(r === 'home' ? [] : [r]);
+  });
 
   useEffect(() => {
-    const redirect = ensureToolUrl(window.location.pathname);
-    if (redirect) {
-      window.history.replaceState({ tool: toolFromPathname(redirect) }, '', redirect);
-    }
-
-    const onPop = () => setToolState(readTool());
-    window.addEventListener('popstate', onPop);
-    return () => window.removeEventListener('popstate', onPop);
+    canonicalizeUrl();
+    const onNav = () => setRouteState(readRoute());
+    window.addEventListener('popstate', onNav);
+    window.addEventListener('hashchange', onNav);
+    return () => {
+      window.removeEventListener('popstate', onNav);
+      window.removeEventListener('hashchange', onNav);
+    };
   }, []);
 
-  useEffect(() => {
-    const meta = APP_TOOLS.find((t) => t.id === tool);
-    document.title = meta ? `${meta.label} · SKL Tools` : 'SKL Tools';
-  }, [tool]);
+  if (route !== 'home' && !visited.has(route)) {
+    setVisited(new Set(visited).add(route));
+  }
 
-  const setTool = (id: AppToolId) => {
-    const next = pathForTool(id);
-    if (window.location.pathname !== next) {
-      window.history.pushState({ tool: id }, '', next);
-    }
-    setToolState(id);
+  useEffect(() => {
+    const meta = APP_TOOLS.find((t) => t.id === route);
+    document.title = meta ? `${meta.label} · ${APP_NAME}` : APP_NAME;
+  }, [route]);
+
+  const go = (next: AppRoute) => {
+    navigate(next);
+    setRouteState(next);
   };
 
   return (
-    <div className="app-shell">
+    <div className={isDesktop() ? 'app-shell is-desktop' : 'app-shell'}>
       <nav className="tool-switcher" aria-label="Main tools">
-        <div className="tool-switcher-brand">SKL Tools</div>
+        <button
+          type="button"
+          className={route === 'home' ? 'tool-switcher-brand active' : 'tool-switcher-brand'}
+          onClick={() => go('home')}
+          title="All tools"
+        >
+          <span className="brand-glyph" aria-hidden="true">D</span>
+          {APP_NAME}
+        </button>
         <div className="tool-switcher-tabs" role="tablist">
           {APP_TOOLS.map((t) => (
             <button
               key={t.id}
               type="button"
               role="tab"
-              aria-selected={tool === t.id}
-              className={tool === t.id ? 'tool-tab active' : 'tool-tab'}
+              aria-selected={route === t.id}
+              className={route === t.id ? 'tool-tab active' : 'tool-tab'}
               title={t.description}
-              onClick={() => setTool(t.id)}
+              onClick={() => go(t.id)}
             >
               <span className="tool-tab-short">{t.short}</span>
               <span className="tool-tab-label">{t.label}</span>
             </button>
           ))}
         </div>
-        <div className="tool-switcher-url mono" title="Current tool URL">
-          {pathForTool(tool)}
-        </div>
+        {!isDesktop() && (
+          <div className="tool-switcher-url mono" title="Current URL">
+            {pathForRoute(route)}
+          </div>
+        )}
       </nav>
       <div className="tool-host">
-        <div className={tool === 'image3d' ? 'tool-pane active' : 'tool-pane'} hidden={tool !== 'image3d'}>
-          <ImageTo3d />
+        <div className={route === 'home' ? 'tool-pane active' : 'tool-pane'} hidden={route !== 'home'}>
+          <HomePage onOpen={go} />
         </div>
-        <div className={tool === 'perfboard' ? 'tool-pane active' : 'tool-pane'} hidden={tool !== 'perfboard'}>
-          <Perfboard />
-        </div>
-        <div className={tool === 'simplify' ? 'tool-pane active' : 'tool-pane'} hidden={tool !== 'simplify'}>
-          <ModelSimplifier />
-        </div>
-        <div className={tool === 'pcb' ? 'tool-pane active' : 'tool-pane'} hidden={tool !== 'pcb'}>
-          <PcbGcodeViewer />
-        </div>
+        {APP_TOOLS.map((t) => {
+          if (!visited.has(t.id) && route !== t.id) return null;
+          const Tool = TOOL_COMPONENTS[t.id];
+          return (
+            <div key={t.id} className={route === t.id ? 'tool-pane active' : 'tool-pane'} hidden={route !== t.id}>
+              <Suspense fallback={<div className="tool-loading">Loading {t.label}…</div>}>
+                <Tool />
+              </Suspense>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

@@ -10,6 +10,8 @@ interface Props {
   className?: string;
   disabled?: boolean;
   title?: string;
+  /** Display decimals when not focused (default 3). */
+  decimals?: number;
 }
 
 /**
@@ -25,9 +27,10 @@ export function NumberInput({
   className,
   disabled,
   title,
+  decimals,
 }: Props) {
   const [focused, setFocused] = useState(false);
-  const [text, setText] = useState(() => formatNum(value));
+  const [text, setText] = useState(() => formatNum(value, decimals));
   const inputRef = useRef<HTMLInputElement>(null);
   const valueRef = useRef(value);
   const onChangeRef = useRef(onChange);
@@ -35,8 +38,8 @@ export function NumberInput({
   onChangeRef.current = onChange;
 
   useEffect(() => {
-    if (!focused) setText(formatNum(value));
-  }, [value, focused]);
+    if (!focused) setText(formatNum(value, decimals));
+  }, [value, focused, decimals]);
 
   useEffect(() => {
     const el = inputRef.current;
@@ -50,11 +53,11 @@ export function NumberInput({
       if (min != null) next = Math.max(min, next);
       if (max != null) next = Math.min(max, next);
       onChangeRef.current(next);
-      setText(formatNum(next));
+      setText(formatNum(next, decimals));
     };
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
-  }, [step, min, max]);
+  }, [step, min, max, decimals]);
 
   const commit = (raw: string) => {
     const parsed = parseFloat(raw);
@@ -62,7 +65,7 @@ export function NumberInput({
     if (min != null) next = Math.max(min, next);
     if (max != null) next = Math.min(max, next);
     onChange(next);
-    setText(formatNum(next));
+    setText(formatNum(next, decimals));
   };
 
   const onFocus = () => {
@@ -102,7 +105,7 @@ export function NumberInput({
       step={step}
       min={min}
       max={max}
-      value={focused ? text : formatNum(value)}
+      value={focused ? text : formatNum(value, decimals)}
       onFocus={onFocus}
       onBlur={onBlur}
       onChange={onInput}

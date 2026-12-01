@@ -2,6 +2,7 @@ import { zipSync, strToU8 } from 'fflate';
 import * as THREE from 'three';
 import { ThreeMFLoader } from 'three/examples/jsm/loaders/3MFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { saveFile } from './platform';
 
 export const DEFAULT_3MF_SAMPLE = '/samples/MoonLamp+v2.2.3mf';
 
@@ -175,7 +176,7 @@ export function exportGeometriesTo3mf(
 
   const modelXml = `<?xml version="1.0" encoding="UTF-8"?>
 <model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">
-  <metadata name="Application">SKL Tools Image→3D</metadata>
+  <metadata name="Application">Dhorix Prints Image→3D</metadata>
   <metadata name="Title">${escapeXml(title)}</metadata>
   <resources>
 ${resourceXml}
@@ -223,15 +224,7 @@ function escapeXml(s: string): string {
 }
 
 export function download3mf(data: Uint8Array, filename: string) {
-  const copy = new Uint8Array(data.byteLength);
-  copy.set(data);
-  const blob = new Blob([copy], { type: 'model/3mf' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename.endsWith('.3mf') ? filename : `${filename}.3mf`;
-  a.click();
-  URL.revokeObjectURL(url);
+  void saveFile(data, filename.endsWith('.3mf') ? filename : `${filename}.3mf`, 'model/3mf');
 }
 
 export function suggested3mfName(original: string, tag = 'simplified'): string {

@@ -32,6 +32,7 @@ import {
   type PerfboardSpec,
 } from '../core/perfboard';
 import { download3mf, exportGeometriesTo3mf } from '../core/threemf';
+import { saveDataUrl } from '../core/platform';
 import '../App.css';
 
 function formatCount(n: number): string {
@@ -39,10 +40,7 @@ function formatCount(n: number): string {
 }
 
 function downloadDataUrl(dataUrl: string, filename: string) {
-  const a = document.createElement('a');
-  a.href = dataUrl;
-  a.download = filename;
-  a.click();
+  void saveDataUrl(dataUrl, filename);
 }
 
 export default function Perfboard() {
