@@ -1,0 +1,86 @@
+{
+  "$schema": "../../schemas/rig.schema.json",
+  "format": "dhx",
+  "version": 1,
+  "kind": "rig",
+  "description": "Servo on each joint (typical datasheet values; verify with your supplier)",
+  "servos": [
+    {
+      "joint": "head_yaw",
+      "model": "SG90 micro servo (typical 1.8 kgf·cm)",
+      "torque_nm": 0.176,
+      "speed_dps": 600,
+      "mass_g": 9
+    },
+    {
+      "joint": "left_shoulder",
+      "model": "MG90S (typical 2.2 kgf·cm)",
+      "torque_nm": 0.216,
+      "speed_dps": 600,
+      "mass_g": 13.4
+    },
+    {
+      "joint": "left_elbow",
+      "model": "SG90 micro servo",
+      "torque_nm": 0.176,
+      "speed_dps": 600,
+      "mass_g": 9
+    },
+    {
+      "joint": "left_hip",
+      "model": "MG996R (typical 10 kgf·cm)",
+      "torque_nm": 0.98,
+      "speed_dps": 350,
+      "mass_g": 55
+    },
+    {
+      "joint": "left_knee",
+      "model": "MG996R (typical 10 kgf·cm)",
+      "torque_nm": 0.98,
+      "speed_dps": 350,
+      "mass_g": 55
+    },
+    {
+      "joint": "left_ankle",
+      "model": "MG996R (typical 10 kgf·cm)",
+      "torque_nm": 0.98,
+      "speed_dps": 350,
+      "mass_g": 55
+    },
+    {
+      "joint": "right_shoulder",
+      "model": "MG90S (typical 2.2 kgf·cm)",
+      "torque_nm": 0.216,
+      "speed_dps": 600,
+      "mass_g": 13.4
+    },
+    {
+      "joint": "right_elbow",
+      "model": "SG90 micro servo",
+      "torque_nm": 0.176,
+      "speed_dps": 600,
+      "mass_g": 9
+    },
+    {
+      "joint": "right_hip",
+      "model": "MG996R (typical 10 kgf·cm)",
+      "torque_nm": 0.98,
+      "speed_dps": 350,
+      "mass_g": 55
+    },
+    {
+      "joint": "right_knee",
+      "model": "MG996R (typical 10 kgf·cm)",
+      "torque_nm": 0.98,
+      "speed_dps": 350,
+      "mass_g": 55
+    },
+    {
+      "joint": "right_ankle",
+      "model": "MG996R (typical 10 kgf·cm)",
+      "torque_nm": 0.98,
+      "speed_dps": 350,
+      "mass_g": 55
+    }
+  ]
+}

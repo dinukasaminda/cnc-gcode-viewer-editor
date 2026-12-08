@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "started_at_utc": "2026-11-04T06:37:57.772505+00:00",
+  "platform": "macOS-26.2-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "hardware_description": "Apple M4 Pro, 24 GiB RAM",
+  "environment_notes": "Local macOS run from Claude Code session; other apps open; on AC power not verified",
+  "binary_sha256": "f4e6808098a939a434f0e4d80ce184e5fa1d8e51f0ed2f6dbfdc262687290add",
+  "cargo_lock_sha256": "f2c3a0739a84bf0f64fe7d1eba652ab4762f198e1005d9fce2871fe82a024af6",
+  "harness_sha256": "cdff33779ceb8d3cc312ddc55b3a33d9d49d5e66148a4b7dab380fd9b4a9434b",
+  "peak_rss_bytes": 170000384,
+  "memory_scope": "Maximum resident set of the single benchmark child process including fixture generation, warmup, preparation and cancellation probes; not allocation totals or GPU memory",
+  "timing_scope": "In-process CPU stage samples, one warmup discarded; picking is a batch of 64 known face-centroid queries; caches not flushed",
+  "thermal_state": "not_instrumented",
+  "slicing": "not_run",
+  "physical_validation": "not_run",
+  "passed": true,
+  "summary": {
+    "import_ms": {
+      "median": 28.318541999999997,
+      "min": 27.833709000000002,
+      "max": 29.966084000000002
+    },
+    "inspect_ms": {
+      "median": 60.235125000000004,
+      "min": 55.755333,
+      "max": 65.41225
+    },
+    "scene_ms": {
+      "median": 19.922333000000002,
+      "min": 19.662917,
+      "max": 21.173458
+    },
+    "topology_ms": {
+      "median": 17.958791,
+      "min": 17.684792,
+      "max": 20.046417
+    },
+    "pick_batch_ms": {
+      "median": 0.213583,
+      "min": 0.187125,
+      "max": 0.24320799999999998
+    },
+    "scene_cancel": {
+      "observed_samples": 5,
+      "completed_races": 0,
+      "median_ms": 0.025625,
+      "max_ms": 0.026583
+    },
+    "topology_cancel": {
+      "observed_samples": 5,
+      "completed_races": 0,
+      "median_ms": 0.021625000000000002,
+      "max_ms": 0.023167
+    }
+  },
+  "samples_sha256": "e0d80b1edf488ae3c9f297d561a37963d042d4aa3c66a8b2c315839b407f7808",
+  "harness_wall_ms": 1888.666208000359
+}

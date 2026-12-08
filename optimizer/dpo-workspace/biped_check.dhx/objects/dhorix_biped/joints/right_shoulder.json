@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schemas/joint.schema.json",
+  "format": "dhx",
+  "version": 1,
+  "kind": "joint",
+  "description": "Arm swings forward (positive) and back",
+  "name": "right_shoulder",
+  "parent": "torso",
+  "child": "right_upper_arm",
+  "motion": "hinge",
+  "pivot_mm": [0, -48, 62],
+  "axis": [0, -1, 0],
+  "limits_deg": [-60, 130]
+}

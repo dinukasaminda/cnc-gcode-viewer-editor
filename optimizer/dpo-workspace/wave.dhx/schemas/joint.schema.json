@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A revolute joint between two components.",
+  "$id": "dhx:joint/1",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "description": "Path to this schema, for editors.",
+      "type": "string"
+    },
+    "format": {
+      "description": "Always \"dhx\".",
+      "const": "dhx"
+    },
+    "version": {
+      "description": "Version of this file kind's layout.",
+      "maximum": 1,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "kind": {
+      "description": "A revolute joint between two components.",
+      "const": "joint"
+    },
+    "description": {
+      "description": "What this file is used for.",
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "axis": {
+      "description": "Rotation axis in the parent frame.",
+      "items": {
+        "type": "number"
+      },
+      "maxItems": 3,
+      "minItems": 3,
+      "type": "array"
+    },
+    "child": {
+      "type": "string"
+    },
+    "limits_deg": {
+      "items": {
+        "type": "number"
+      },
+      "maxItems": 2,
+      "minItems": 2,
+      "type": "array"
+    },
+    "motion": {
+      "description": "Turn about the ring axis, or bend across it.",
+      "enum": ["turn", "hinge"]
+    },
+    "parent": {
+      "type": "string"
+    },
+    "pivot_mm": {
+      "description": "Pivot in the parent component's frame.",
+      "items": {
+        "type": "number"
+      },
+      "maxItems": 3,
+      "minItems": 3,
+      "type": "array"
+    },
+    "ring": {
+      "additionalProperties": false,
+      "properties": {
+        "centre_mm": {
+          "description": "Ring centre",
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "normal": {
+          "description": "Ring normal, parent to child",
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 3,
+          "minItems": 3,
+          "type": "array"
+        },
+        "radius_mm": {
+          "type": "number"
+        }
+      },
+      "required": ["centre_mm", "normal", "radius_mm"],
+      "type": "object"
+    }
+  },
+  "required": ["format", "version", "kind", "name", "parent", "child", "motion", "pivot_mm", "axis", "limits_deg"],
+  "title": "Dhorix joint",
+  "type": "object"
+}

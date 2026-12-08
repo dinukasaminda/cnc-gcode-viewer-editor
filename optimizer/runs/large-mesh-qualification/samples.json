@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "application_version": "0.1.0",
+  "os": "macos",
+  "architecture": "aarch64",
+  "debug_assertions": false,
+  "fixture": "open-planar-grid-v1",
+  "source_sha256": "7f2c036e29bf40c4033389bff0d5ab08edca8697ba655edeb8ba07557ad82230",
+  "geometry_sha256": "35f4e43891812761c76803b66be5e9e867bf004fd9e81467e31249111bf77fb2",
+  "triangles": 250000,
+  "vertices": 125751,
+  "source_bytes": 6515811,
+  "source_preserved": true,
+  "warmup_runs": 1,
+  "samples": [
+    {
+      "import_ms": 27.862083,
+      "inspect_ms": 55.755333,
+      "scene_ms": 20.057833000000002,
+      "topology_ms": 17.684792,
+      "pick_batch_ms": 0.24320799999999998,
+      "picks": 64,
+      "pick_hits": 64,
+      "connected_faces": 250000,
+      "scene_cancel": {
+        "observed": true,
+        "request_to_join_ms": 0.026416,
+        "checkpoints": 7
+      },
+      "topology_cancel": {
+        "observed": true,
+        "request_to_join_ms": 0.016833,
+        "checkpoints": 3
+      }
+    },
+    {
+      "import_ms": 29.966084000000002,
+      "inspect_ms": 65.41225,
+      "scene_ms": 21.173458,
+      "topology_ms": 18.401083,
+      "pick_batch_ms": 0.187125,
+      "picks": 64,
+      "pick_hits": 64,
+      "connected_faces": 250000,
+      "scene_cancel": {
+        "observed": true,
+        "request_to_join_ms": 0.022333000000000002,
+        "checkpoints": 7
+      },
+      "topology_cancel": {
+        "observed": true,
+        "request_to_join_ms": 0.015959,
+        "checkpoints": 3
+      }
+    },
+    {
+      "import_ms": 28.770500000000002,
+      "inspect_ms": 61.283625,
+      "scene_ms": 19.7295,
+      "topology_ms": 17.931915999999998,
+      "pick_batch_ms": 0.227833,
+      "picks": 64,
+      "pick_hits": 64,
+      "connected_faces": 250000,
+      "scene_cancel": {
+        "observed": true,
+        "request_to_join_ms": 0.025625,
+        "checkpoints": 8
+      },
+      "topology_cancel": {
+        "observed": true,
+        "request_to_join_ms": 0.021625000000000002,
+        "checkpoints": 3
+      }
+    },
+    {
+      "import_ms": 28.318541999999997,
+      "inspect_ms": 57.781583,
+      "scene_ms": 19.922333000000002,
+      "topology_ms": 20.046417,
+      "pick_batch_ms": 0.213583,
+      "picks": 64,
+      "pick_hits": 64,
+      "connected_faces": 250000,
+      "scene_cancel": {
+        "observed": true,
+        "request_to_join_ms": 0.021959,
+        "checkpoints": 8
+      },
+      "topology_cancel": {
+        "observed": true,
+        "request_to_join_ms": 0.023167,
+        "checkpoints": 3
+      }
+    },
+    {
+      "import_ms": 27.833709000000002,
+      "inspect_ms": 60.235125000000004,
+      "scene_ms": 19.662917,
+      "topology_ms": 17.958791,
+      "pick_batch_ms": 0.213208,
+      "picks": 64,
+      "pick_hits": 64,
+      "connected_faces": 250000,
+      "scene_cancel": {
+        "observed": true,
+        "request_to_join_ms": 0.026583,
+        "checkpoints": 8
+      },
+      "topology_cancel": {
+        "observed": true,
+        "request_to_join_ms": 0.022125,
+        "checkpoints": 3
+      }
+    }
+  ],
+  "limits": [
+    "Synthetic open planar grid; not representative of arbitrary solid models",
+    "CPU preparation and picking only; no GPU upload, frames, UI input, slicer or solver",
+    "Cancellation requested by another thread after preparation begins; a completed race is reported as observed=false",
+    "Validation and sorting are indivisible; cancellation latency includes scheduling and cleanup",
+    "Import and diagnostics have no internal cancellation checkpoints; their full durations remain possible cancellation delays",
+    "Peak process memory, if measured by a wrapper, includes fixture generation, warmup and all probes"
+  ]
+}

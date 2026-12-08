@@ -1,0 +1,28 @@
+[package]
+name = "dpo-desktop"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+dpo-core.workspace = true
+dpo-io.workspace = true
+dpo-mesh.workspace = true
+dpo-optimize.workspace = true
+dpo-topology.workspace = true
+dpo-regions.workspace = true
+dpo-robot.workspace = true
+serde_json.workspace = true
+serde.workspace = true
+clap.workspace = true
+eframe = { version = "=0.33.3", default-features = false, features = ["default_fonts", "wgpu", "x11", "wayland"] }
+egui-wgpu = "=0.33.3"
+bytemuck = "1.24"
+image = { version = "=0.25.10", default-features = false, features = ["png", "jpeg"] }
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

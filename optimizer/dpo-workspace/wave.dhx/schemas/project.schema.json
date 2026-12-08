@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Root of a project folder: name, units and objects.",
+  "$id": "dhx:project/1",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "description": "Path to this schema, for editors.",
+      "type": "string"
+    },
+    "format": {
+      "description": "Always \"dhx\".",
+      "const": "dhx"
+    },
+    "version": {
+      "description": "Version of this file kind's layout.",
+      "maximum": 1,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "kind": {
+      "description": "Root of a project folder: name, units and objects.",
+      "const": "project"
+    },
+    "description": {
+      "description": "What this file is used for.",
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "objects": {
+      "description": "Object files relative to the project folder (one for now).",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "units": {
+      "additionalProperties": false,
+      "properties": {
+        "angle": {
+          "const": "deg"
+        },
+        "length": {
+          "const": "mm"
+        },
+        "mass": {
+          "const": "kg"
+        }
+      },
+      "required": ["length", "angle", "mass"],
+      "type": "object"
+    }
+  },
+  "required": ["format", "version", "kind", "name", "units", "objects"],
+  "title": "Dhorix project",
+  "type": "object"
+}

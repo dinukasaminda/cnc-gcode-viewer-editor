@@ -1,0 +1,48 @@
+{
+  "format": "dhorix-robot-parts",
+  "version": 1,
+  "parts": [
+    {
+      "link": "body",
+      "file": "parts/body.obj",
+      "sha256": "9ed232f60653203b332bb10668c849b6aaca0c215fe699b2c2567662a95df4f6",
+      "primitive": true
+    },
+    {
+      "link": "head",
+      "file": "parts/head.obj",
+      "sha256": "be033555923ce4acdbebb91832c384fcbe14bb401e5f1459471ece1faef2a19d",
+      "primitive": true
+    },
+    {
+      "link": "left_arm",
+      "file": "parts/left_arm.obj",
+      "sha256": "6e5adff2b8e554d3b17524b0ff976d88c81e49c87c868bf31db23b4557927845",
+      "primitive": true
+    },
+    {
+      "link": "right_arm",
+      "file": "parts/right_arm.obj",
+      "sha256": "8908cba32984068dfda27caa1ce153f6a21142fea3afa675a3aa19e1996299f3",
+      "primitive": true
+    },
+    {
+      "link": "left_foot",
+      "file": "parts/left_foot.obj",
+      "sha256": "4556569ef56c89620bbbb6c2031e92a5dc5d1bef216063a29446842aff2d7ff6",
+      "primitive": true
+    },
+    {
+      "link": "right_foot",
+      "file": "parts/right_foot.obj",
+      "sha256": "47693b47f6f0f807cb1869a2b4eb2ef2b49836d03aa63712f4f7c160b8d25767",
+      "primitive": true
+    },
+    {
+      "link": "tail",
+      "file": "parts/tail.obj",
+      "sha256": "0bce0a868c3fc3690dfe6ba88807a358d9cbc8109490efa00f8907a1f58a4bb8",
+      "primitive": true
+    }
+  ]
+}

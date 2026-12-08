@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+optimizer/target
+optimizer/dpo-workspace/axoten_wave_source.glb
+*.stl
+*.glb

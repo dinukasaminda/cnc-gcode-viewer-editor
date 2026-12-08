@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../schemas/joint.schema.json",
+  "format": "dhx",
+  "version": 1,
+  "kind": "joint",
+  "description": "Revolute joint: pivot and axis in the parent component's frame",
+  "name": "tail_yaw",
+  "axis": [-0.94, 0.06, -0.33],
+  "child": "tail",
+  "limits_deg": [-30.0, 30.0],
+  "motion": "turn",
+  "parent": "body",
+  "pivot_mm": [-17.4, 3.6, 22.4],
+  "ring": {
+    "centre_mm": [-17.747, 1.715, 22.139],
+    "normal": [-0.9442, 0.0517, -0.3251],
+    "radius_mm": 16.345
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Keyframes of joint angles, eased between frames.",
+  "$id": "dhx:motion/1",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "description": "Path to this schema, for editors.",
+      "type": "string"
+    },
+    "format": {
+      "description": "Always \"dhx\".",
+      "const": "dhx"
+    },
+    "version": {
+      "description": "Version of this file kind's layout.",
+      "maximum": 1,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "kind": {
+      "description": "Keyframes of joint angles, eased between frames.",
+      "const": "motion"
+    },
+    "description": {
+      "description": "What this file is used for.",
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "keyframes": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "angles_deg": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object"
+          },
+          "time_s": {
+            "type": "number"
+          }
+        },
+        "required": ["time_s", "angles_deg"],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": ["format", "version", "kind", "name", "keyframes"],
+  "title": "Dhorix motion",
+  "type": "object"
+}

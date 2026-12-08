@@ -1,0 +1,14 @@
+{
+  "$schema": "schemas/project.schema.json",
+  "format": "dhx",
+  "version": 1,
+  "kind": "project",
+  "description": "Default Dhorix robot project: edit any JSON file and the Robot lab reloads",
+  "name": "Dhorix Biped",
+  "units": {
+    "length": "mm",
+    "angle": "deg",
+    "mass": "kg"
+  },
+  "objects": ["objects/dhorix_biped/object.json"]
+}

@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../schemas/motion.schema.json",
+  "format": "dhx",
+  "version": 1,
+  "kind": "motion",
+  "description": "Bend hips and knees to crouch, then stand",
+  "name": "squat",
+  "keyframes": [
+    {
+      "time_s": 0,
+      "angles_deg": {
+        "left_hip": 0,
+        "right_hip": 0,
+        "left_knee": 0,
+        "right_knee": 0,
+        "left_ankle": 0,
+        "right_ankle": 0
+      }
+    },
+    {
+      "time_s": 1.0,
+      "angles_deg": {
+        "left_hip": 35,
+        "right_hip": 35,
+        "left_knee": 70,
+        "right_knee": 70,
+        "left_ankle": 35,
+        "right_ankle": 35
+      }
+    },
+    {
+      "time_s": 2.0,
+      "angles_deg": {
+        "left_hip": 0,
+        "right_hip": 0,
+        "left_knee": 0,
+        "right_knee": 0,
+        "left_ankle": 0,
+        "right_ankle": 0
+      }
+    }
+  ]
+}

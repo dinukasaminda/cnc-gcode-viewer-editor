@@ -1,0 +1,19 @@
+{
+  "$schema": "../../../schemas/joint.schema.json",
+  "format": "dhx",
+  "version": 1,
+  "kind": "joint",
+  "description": "Revolute joint: pivot and axis in the parent component's frame",
+  "name": "right_shoulder",
+  "axis": [0.06, -0.95, 0.32],
+  "child": "right_arm",
+  "limits_deg": [-90.0, 90.0],
+  "motion": "turn",
+  "parent": "body",
+  "pivot_mm": [9.9, -23.0, 58.2],
+  "ring": {
+    "centre_mm": [11.057, -23.12, 57.885],
+    "normal": [0.057, -0.9488, 0.3106],
+    "radius_mm": 7.95
+  }
+}

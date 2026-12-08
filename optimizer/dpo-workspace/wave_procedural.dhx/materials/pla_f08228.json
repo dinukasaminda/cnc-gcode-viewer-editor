@@ -1,0 +1,12 @@
+{
+  "$schema": "../schemas/material.schema.json",
+  "format": "dhx",
+  "version": 1,
+  "kind": "material",
+  "description": "Printed PLA appearance; density and fill estimate computed masses (components here carry entered masses)",
+  "name": "pla_f08228",
+  "color_rgb": [240, 130, 40],
+  "density_g_cm3": 1.24,
+  "fill_fraction": 0.3,
+  "finish": "matte"
+}

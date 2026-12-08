@@ -3,6 +3,7 @@ import { NumberInput } from '../components/NumberInput';
 import { CouplingViewport, type CouplingPose, type ViewPreset } from '../components/hirth/CouplingViewport';
 import { ToothProfileChart } from '../components/hirth/ToothProfileChart';
 import { FusionGuide } from '../components/hirth/FusionGuide';
+import { saveFile } from '../core/platform';
 import { calculateHirth } from '../core/hirth/calculate';
 import { BOLT_PRESETS, DEFAULT_HIRTH, HIRTH_BOUNDS, HIRTH_PRESETS } from '../core/hirth/defaults';
 import { buildCouplingMesh, checkTopology } from '../core/hirth/meshBuilder';
@@ -47,7 +48,13 @@ const f6 = (x: number) => (Number.isFinite(x) ? x.toFixed(6) : '—');
 type NumKey = keyof typeof HIRTH_BOUNDS;
 
 export default function HirthCoupling() {
+  /** Applied (calculated) parameters — drive results and 3D. */
   const [params, setParams] = useState<HirthParameters>(loadParams);
+  /** What the user is typing; applied on "Calculate" (or Enter). */
+  const [draft, setDraft] = useState<HirthParameters>(params);
+  const [calcNote, setCalcNote] = useState<{ ok: boolean; text: string } | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [saveNote, setSaveNote] = useState<string | null>(null);
   const [advanced, setAdvanced] = useState(false);
   const [mode, setMode] = useState<PreviewMode>('locked');
   const [indexK, setIndexK] = useState(0);
@@ -86,8 +93,45 @@ export default function HirthCoupling() {
     return () => clearTimeout(id);
   }, [params]);
 
-  const errorsFor = (k: keyof HirthParameters) => validation.issues.filter((i) => i.field === k && i.level === 'error');
-  const set = <K extends keyof HirthParameters>(k: K, v: HirthParameters[K]) => setParams((p) => ({ ...p, [k]: v }));
+  const draftValidation = useMemo(() => validateHirth(draft), [draft]);
+  const dirty = useMemo(() => JSON.stringify(draft) !== JSON.stringify(params), [draft, params]);
+  const errorsFor = (k: keyof HirthParameters) => draftValidation.issues.filter((i) => i.field === k && i.level === 'error');
+  const set = <K extends keyof HirthParameters>(k: K, v: HirthParameters[K]) => {
+    setDraft((p) => ({ ...p, [k]: v }));
+    setCalcNote(null);
+  };
+  /** Apply both the form and the calculated state at once (presets / reset). */
+  const applyAll = (next: HirthParameters) => {
+    setDraft(next);
+    setParams(next);
+    setCalcNote(null);
+  };
+  const saveImage = async () => {
+    if (!shownParams || !derived) return;
+    setSaving(true);
+    setSaveNote(null);
+    try {
+      const { buildHirthSheetPng, sheetFileName } = await import('../components/hirth/hirthSheet');
+      const png = await buildHirthSheetPng(shownParams, derived);
+      const saved = await saveFile(png, sheetFileName(shownParams), 'image/png');
+      if (saved) setSaveNote(dirty ? 'Image saved (last calculated values — press Calculate to include your edits).' : 'Image saved.');
+    } catch (err) {
+      setSaveNote(err instanceof Error ? err.message : 'Could not save the image.');
+    } finally {
+      setSaving(false);
+    }
+  };
+  const calculate = () => {
+    const next = draft;
+    const res = validateHirth(next);
+    if (!res.valid) {
+      const n = res.issues.filter((i) => i.level === 'error').length;
+      setCalcNote({ ok: false, text: `${n} input error${n === 1 ? '' : 's'} — fix the highlighted fields, then calculate again.` });
+      return;
+    }
+    setParams({ ...next });
+    setCalcNote({ ok: true, text: `Calculated ${new Date().toLocaleTimeString()}` });
+  };
 
   const pitchDeg = derived?.pitchDeg ?? 10;
   const release = derived?.recommendedReleaseTravel ?? 2;
@@ -157,7 +201,7 @@ export default function HirthCoupling() {
           {label} <span className="muted">{unit}</span>
         </span>
         <NumberInput
-          value={params[k]}
+          value={draft[k]}
           step={b.step}
           decimals={b.integer ? 0 : undefined}
           onChange={(v) => set(k, v)}
@@ -173,9 +217,9 @@ export default function HirthCoupling() {
     );
   };
 
-  const boltPreset = BOLT_PRESETS.find((b) => b.diameter === params.boltDiameter)?.label ?? 'custom';
-  const warnings = validation.issues.filter((i) => i.level !== 'error' || !i.field);
-  const globalErrors = validation.issues.filter((i) => i.level === 'error');
+  const boltPreset = BOLT_PRESETS.find((b) => b.diameter === draft.boltDiameter)?.label ?? 'custom';
+  const warnings = draftValidation.issues.filter((i) => i.level !== 'error' || !i.field);
+  const globalErrors = draftValidation.issues.filter((i) => i.level === 'error');
 
   return (
     <div className="app tool-hirth">
@@ -190,13 +234,23 @@ export default function HirthCoupling() {
           </div>
         </div>
         <div className="top-actions">
+          {saveNote && <span className="hirth-save-note tiny muted" role="status">{saveNote}</span>}
+          <button
+            type="button"
+            className="primary"
+            disabled={!derived || saving}
+            onClick={() => void saveImage()}
+            title="Save one PNG with all inputs, calculated values and the Fusion 360 drawings"
+          >
+            {saving ? 'Saving…' : 'Save image'}
+          </button>
           <select
             aria-label="Load preset"
             value=""
             onChange={(e) => {
               const pr = HIRTH_PRESETS.find((x) => x.id === e.target.value);
               if (pr) {
-                setParams({ ...pr.params });
+                applyAll({ ...pr.params });
                 setIndexK(0);
                 setFitKey((k) => k + 1);
               }
@@ -212,7 +266,7 @@ export default function HirthCoupling() {
           <button
             type="button"
             onClick={() => {
-              setParams({ ...DEFAULT_HIRTH });
+              applyAll({ ...DEFAULT_HIRTH });
               setMode('locked');
               setIndexK(0);
               setLift(0);
@@ -229,7 +283,15 @@ export default function HirthCoupling() {
 
       <div className="workspace workspace-hirth">
         {/* ---------------- Parameters ---------------- */}
-        <aside className="panel left" aria-label="Parameters">
+        <form
+          className="panel left"
+          aria-label="Parameters"
+          onSubmit={(e) => {
+            e.preventDefault();
+            (document.activeElement as HTMLElement | null)?.blur?.();
+            calculate();
+          }}
+        >
           <section>
             <h2>Tooth ring</h2>
             <div className="grid2">
@@ -267,9 +329,15 @@ export default function HirthCoupling() {
               {field('boreAllowance', 'Bore clearance Cb', 'mm', 'diametral')}
               <div className="hirth-readonly">
                 <span className="muted tiny">Bore Ø Db (derived)</span>
-                <strong className="mono">{derived ? f3(derived.boreDiameter) : '—'} mm</strong>
+                <strong className="mono">{f3(draft.boltDiameter + draft.boreAllowance)} mm</strong>
               </div>
             </div>
+            <button type="submit" className={dirty ? 'primary wide hirth-calc' : 'wide hirth-calc'}>
+              {dirty ? 'Calculate ⏎' : 'Calculate'}
+            </button>
+            <p className={calcNote ? (calcNote.ok ? 'hirth-calc-note hirth-ok' : 'hirth-calc-note hirth-bad') : 'hirth-calc-note muted'} role="status">
+              {calcNote ? calcNote.text : dirty ? 'Inputs changed — press Calculate (or Enter) to update results and 3D.' : 'Results are up to date.'}
+            </p>
           </section>
           <section>
             <button type="button" className="hirth-collapse" aria-expanded={advanced} onClick={() => setAdvanced((a) => !a)}>
@@ -284,9 +352,9 @@ export default function HirthCoupling() {
                 <label className="check hirth-span2">
                   <input
                     type="checkbox"
-                    checked={params.loftInnerOffset != null}
+                    checked={draft.loftInnerOffset != null}
                     onChange={(e) =>
-                      setParams((p) =>
+                      setDraft((p) =>
                         e.target.checked && derived
                           ? { ...p, loftInnerOffset: derived.loft.innerOffset, loftOuterOffset: derived.loft.outerOffset }
                           : { ...p, loftInnerOffset: undefined, loftOuterOffset: undefined }
@@ -295,15 +363,15 @@ export default function HirthCoupling() {
                   />
                   Custom Fusion 360 planes (A1 / A2)
                 </label>
-                {params.loftInnerOffset != null && (
+                {draft.loftInnerOffset != null && (
                   <>
                     <label className="hirth-field">
                       <span className="hirth-field-label">A1 <span className="muted">mm</span></span>
-                      <NumberInput value={params.loftInnerOffset} step={0.5} onChange={(v) => set('loftInnerOffset', v)} />
+                      <NumberInput value={draft.loftInnerOffset} step={0.5} onChange={(v) => set('loftInnerOffset', v)} />
                     </label>
                     <label className="hirth-field">
                       <span className="hirth-field-label">A2 <span className="muted">mm</span></span>
-                      <NumberInput value={params.loftOuterOffset ?? 0} step={0.5} onChange={(v) => set('loftOuterOffset', v)} />
+                      <NumberInput value={draft.loftOuterOffset ?? 0} step={0.5} onChange={(v) => set('loftOuterOffset', v)} />
                     </label>
                   </>
                 )}
@@ -333,7 +401,7 @@ export default function HirthCoupling() {
               Geometry tool only — not a strength calculation. Print a test pair and check it under a dummy load before relying on it.
             </p>
           </section>
-        </aside>
+        </form>
 
         {/* ---------------- Viewport ---------------- */}
         <main className="viewport-wrap hirth-main">

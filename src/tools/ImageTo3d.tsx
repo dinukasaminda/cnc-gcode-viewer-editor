@@ -8,12 +8,14 @@ import {
 } from '../components/MeshViewer3D';
 import { NumberInput } from '../components/NumberInput';
 import {
+  BODY_PART_ID,
   buildExtrudedParts,
   disposeExtruded,
   foregroundPixelBox,
   MM_PER_CM,
   modelSizeMm,
   partsBoundingMm,
+  sharedBodyHeightMm,
   sourceImageSizeMm,
   syncExtrudedParts,
   updateRegion,
@@ -165,6 +167,13 @@ export default function ImageTo3d() {
   const [bgGrow, setBgGrow] = useState(1);
   const [partHeightMm, setPartHeightMm] = useState(DEFAULT_PART_HEIGHT_MM);
   const [heightPending, setHeightPending] = useState(false);
+  /** Off: one thickness for every part. On: each part keeps its own height. */
+  const [perPartHeights, setPerPartHeights] = useState(false);
+  const [heightStepMm, setHeightStepMm] = useState(0.8);
+  /** With different heights: one joined body up to the lowest part; only taller parts rise. */
+  const [joinBody, setJoinBody] = useState(true);
+  /** 3MF layout: every part its own object, or one object made of parts. */
+  const [exportAs, setExportAs] = useState<'multiple' | 'single'>('multiple');
   const [partColor, setPartColor] = useState('#000000');
   const [wandBgParts, setWandBgParts] = useState<WandBgPart[]>([]);
   const [activeWandId, setActiveWandId] = useState<string | null>(null);
@@ -242,8 +251,9 @@ export default function ImageTo3d() {
       baseEnabled,
       smoothEdges,
       outline: outlineOpts,
+      sharedBody: perPartHeights && joinBody,
     }),
-    [widthMm, pxPerCm, baseHeightMm, baseEnabled, smoothEdges, outlineOpts]
+    [widthMm, pxPerCm, baseHeightMm, baseEnabled, smoothEdges, outlineOpts, perPartHeights, joinBody]
   );
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
@@ -862,6 +872,46 @@ export default function ImageTo3d() {
     setStatus(`Thickness ${formatNum(partHeightMm)} mm → ${selectedIds.length} selected part(s)`);
   };
 
+  const setRegionHeight = (id: string, heightMm: number) => {
+    const seg = segmentedRef.current;
+    if (!seg) return;
+    const next = { ...seg, regions: updateRegion(seg.regions, id, { heightMm }) };
+    segmentedRef.current = next;
+    setSegmented(next);
+    queueFullMesh(next, 180);
+  };
+
+  const togglePerPartHeights = (on: boolean) => {
+    setPerPartHeights(on);
+    if (on) {
+      setStatus('Different heights on · set each part in the Parts list, or Step by size.');
+      return;
+    }
+    if (!segmented?.regions.length) return;
+    applyHeightToAll();
+    setStatus(`Different heights off · all ${segmented.regions.length} parts → ${formatNum(partHeightMm)} mm`);
+  };
+
+  /** Largest part = thickness; each smaller enabled part one step taller. */
+  const stepHeightsBySize = () => {
+    const seg = segmentedRef.current;
+    if (!seg?.regions.length) return;
+    const order = seg.regions.filter((r) => r.enabled).sort((a, b) => b.pixelCount - a.pixelCount);
+    const heightOf = new Map(
+      order.map((r, i) => [r.id, Math.round((partHeightMm + i * heightStepMm) * 100) / 100])
+    );
+    const next = {
+      ...seg,
+      regions: seg.regions.map((r) => (heightOf.has(r.id) ? { ...r, heightMm: heightOf.get(r.id)! } : r)),
+    };
+    segmentedRef.current = next;
+    setSegmented(next);
+    setHeightPending(false);
+    const top = partHeightMm + Math.max(0, order.length - 1) * heightStepMm;
+    setStatus(`Stepped ${order.length} parts by size · ${formatNum(partHeightMm)} → ${formatNum(top)} mm`);
+    queueFullMesh(next);
+  };
+
   const patchSelectedPrintColor = (printHex: string) => {
     if (!segmented || selectedIds.length === 0) return;
     const hex = printHex.startsWith('#') ? printHex : `#${printHex}`;
@@ -888,7 +938,8 @@ export default function ImageTo3d() {
     try {
       const data = exportGeometriesTo3mf(
         extruded.map((p) => ({ name: p.name, geometry: p.geometry })),
-        segmented?.name.replace(/\.[^.]+$/, '') || 'logo'
+        segmented?.name.replace(/\.[^.]+$/, '') || 'logo',
+        { singleObject: exportAs === 'single' }
       );
       const base = segmented?.name.replace(/\.[^.]+$/, '') || 'logo';
       const w = size?.widthMm ?? widthMm;
@@ -896,7 +947,11 @@ export default function ImageTo3d() {
       const z = modelPrintHeightMm(segmented, settings, extruded);
       const filename = `${base}_image3d${modelSizeFilenameTag(w, h, z)}.3mf`;
       download3mf(data, filename);
-      setStatus(`Exported ${extruded.length} parts → ${filename}`);
+      setStatus(
+        exportAs === 'single' && extruded.length > 1
+          ? `Exported 1 object (${extruded.length} parts) → ${filename}`
+          : `Exported ${extruded.length} objects → ${filename}`
+      );
     } catch (err) {
       setStatus(`Export error: ${err instanceof Error ? err.message : String(err)}`);
     }
@@ -1017,7 +1072,7 @@ export default function ImageTo3d() {
 
       <div
         className="workspace workspace-image3d"
-        style={{ gridTemplateColumns: `${leftWidth}px 6px 1fr minmax(240px, 16vw)` }}
+        style={{ gridTemplateColumns: `${leftWidth}px 6px minmax(0, 1fr) minmax(240px, 16vw)` }}
       >
         <aside className="panel left">
           <section>
@@ -1082,36 +1137,6 @@ export default function ImageTo3d() {
                 Clear all BG
               </button>
             </div>
-            <p className="muted tiny" style={{ margin: '0.5rem 0 0.2rem' }}>
-              Foreground → parts
-            </p>
-            <div className="row-actions" role="radiogroup" aria-label="Part split mode">
-              <button
-                type="button"
-                role="radio"
-                aria-checked={partMode === 'color'}
-                className={partMode === 'color' ? 'primary' : ''}
-                disabled={busy}
-                onClick={() => changePartMode('color')}
-              >
-                By color
-              </button>
-              <button
-                type="button"
-                role="radio"
-                aria-checked={partMode === 'solid'}
-                className={partMode === 'solid' ? 'primary' : ''}
-                disabled={busy}
-                onClick={() => changePartMode('solid')}
-              >
-                Max solids
-              </button>
-            </div>
-            <p className="muted tiny">
-              {partMode === 'solid'
-                ? 'Largest enclosed foreground objects — fills trapped inside join the outer shape. BG holes stay holes.'
-                : 'Each color region is its own part (letter counters, marks, inks).'}
-            </p>
           </section>
 
           <section>
@@ -1451,6 +1476,7 @@ export default function ImageTo3d() {
                   onMeasurePointMove={onMeasurePointMove}
                   onPartClick={(ev) => {
                     if (measureMode !== 'off' || activeTool !== 'part') return;
+                    if (ev.partId === BODY_PART_ID) return;
                     togglePartSelection(
                       ev.partId,
                       ev.shiftKey || ev.metaKey || ev.ctrlKey
@@ -1609,6 +1635,14 @@ export default function ImageTo3d() {
                 }}
               />
             </label>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={perPartHeights}
+                onChange={(e) => togglePerPartHeights(e.target.checked)}
+              />
+              Different height per part
+            </label>
             <div className="row-actions">
               <button
                 type="button"
@@ -1627,23 +1661,59 @@ export default function ImageTo3d() {
               >
                 Change thickness · all parts
               </button>
-              <button
-                type="button"
-                className={heightPending && selectedIds.length > 0 ? 'needs-apply' : undefined}
-                disabled={selectedIds.length === 0}
-                onClick={applyHeightToSelected}
-                title={
-                  heightPending && selectedIds.length > 0
-                    ? 'Thickness changed — click to apply to selected parts'
-                    : undefined
-                }
-              >
-                Selected parts ({selectedIds.length})
-              </button>
+              {perPartHeights && (
+                <button
+                  type="button"
+                  className={heightPending && selectedIds.length > 0 ? 'needs-apply' : undefined}
+                  disabled={selectedIds.length === 0}
+                  onClick={applyHeightToSelected}
+                  title={
+                    heightPending && selectedIds.length > 0
+                      ? 'Thickness changed — click to apply to selected parts'
+                      : undefined
+                  }
+                >
+                  Selected parts ({selectedIds.length})
+                </button>
+              )}
             </div>
-            {heightPending && (selectedIds.length > 0 || (segmented?.regions.length ?? 0) > 0) ? (
+            {perPartHeights ? (
+              <>
+                <div className="height-step-row">
+                  <label>
+                    Step (mm)
+                    <NumberInput step={0.1} min={0} max={20} value={heightStepMm} onChange={setHeightStepMm} />
+                  </label>
+                  <button
+                    type="button"
+                    disabled={!segmented?.regions.length}
+                    onClick={stepHeightsBySize}
+                    title="Largest part gets the thickness above; each smaller part is one step taller"
+                  >
+                    Step by size
+                  </button>
+                </div>
+                <label className="check">
+                  <input type="checkbox" checked={joinBody} onChange={(e) => setJoinBody(e.target.checked)} />
+                  Join lower section into one body
+                </label>
+                <p className="muted tiny">
+                  {joinBody
+                    ? `One solid body up to ${formatNum(segmented ? sharedBodyHeightMm(segmented) : partHeightMm)} mm (the lowest part); only taller parts rise above it.`
+                    : 'Every part is a separate solid from the bed up.'}{' '}
+                  Type each part's height next to it in the Parts list.
+                </p>
+              </>
+            ) : (
+              <p className="muted tiny">
+                All parts use this thickness. Turn on Different height per part to give parts their own
+                heights.
+              </p>
+            )}
+            {heightPending &&
+            ((perPartHeights && selectedIds.length > 0) || (segmented?.regions.length ?? 0) > 0) ? (
               <p className="muted tiny needs-apply-hint">
-                {selectedIds.length > 0
+                {perPartHeights && selectedIds.length > 0
                   ? 'Thickness edited — click Selected parts to update the 3D mesh.'
                   : 'Thickness edited — click Change thickness · all parts to update the 3D mesh.'}
               </p>
@@ -1719,7 +1789,7 @@ export default function ImageTo3d() {
             {segmented?.regions.length ? (
               <ul className="part-list tall">
                 {segmented.regions.map((r) => (
-                  <li key={r.id}>
+                  <li key={r.id} className={perPartHeights ? 'part-row' : undefined}>
                     <button
                       type="button"
                       className={
@@ -1751,6 +1821,18 @@ export default function ImageTo3d() {
                         </span>
                       </span>
                     </button>
+                    {perPartHeights && (
+                      <NumberInput
+                        className="part-h"
+                        step={0.1}
+                        min={0}
+                        max={40}
+                        decimals={2}
+                        value={r.heightMm}
+                        onChange={(v) => setRegionHeight(r.id, v)}
+                        title={`${r.name} height (mm)`}
+                      />
+                    )}
                   </li>
                 ))}
               </ul>
@@ -1769,16 +1851,20 @@ export default function ImageTo3d() {
                   {selectedIds.length} selected
                   {selectedRegion ? ` · ${selectedRegion.name}` : ''}
                 </p>
-                <label>
-                  Thickness (mm)
-                  <NumberInput
-                    step={0.1}
-                    min={0}
-                    max={40}
-                    value={selectedRegion?.heightMm ?? 1.6}
-                    onChange={patchSelectedHeight}
-                  />
-                </label>
+                {perPartHeights ? (
+                  <label>
+                    Thickness (mm)
+                    <NumberInput
+                      step={0.1}
+                      min={0}
+                      max={40}
+                      value={selectedRegion?.heightMm ?? 1.6}
+                      onChange={patchSelectedHeight}
+                    />
+                  </label>
+                ) : (
+                  <p className="muted tiny">Thickness {formatNum(partHeightMm)} mm (same for all parts)</p>
+                )}
                 <label>
                   3D emboss color
                   <span className="color-field">
@@ -1817,20 +1903,22 @@ export default function ImageTo3d() {
                 <button type="button" className="wide" onClick={toggleSelectedEnabled}>
                   Toggle enabled
                 </button>
-                <div className="row-actions">
-                  <button type="button" onClick={() => patchSelectedHeight(1)}>
-                    1 mm
-                  </button>
-                  <button type="button" onClick={() => patchSelectedHeight(1.6)}>
-                    1.6 mm
-                  </button>
-                  <button type="button" onClick={() => patchSelectedHeight(2.4)}>
-                    2.4 mm
-                  </button>
-                  <button type="button" onClick={() => patchSelectedHeight(3.2)}>
-                    3.2 mm
-                  </button>
-                </div>
+                {perPartHeights && (
+                  <div className="row-actions">
+                    <button type="button" onClick={() => patchSelectedHeight(1)}>
+                      1 mm
+                    </button>
+                    <button type="button" onClick={() => patchSelectedHeight(1.6)}>
+                      1.6 mm
+                    </button>
+                    <button type="button" onClick={() => patchSelectedHeight(2.4)}>
+                      2.4 mm
+                    </button>
+                    <button type="button" onClick={() => patchSelectedHeight(3.2)}>
+                      3.2 mm
+                    </button>
+                  </div>
+                )}
               </>
             )}
           </section>
@@ -1886,16 +1974,46 @@ export default function ImageTo3d() {
             <button type="button" className="wide" onClick={() => setResetKey((k) => k + 1)}>
               Reset camera
             </button>
+            <p className="muted tiny" style={{ margin: '0.55rem 0 0.2rem' }}>
+              Export as
+            </p>
+            <div className="row-actions" role="radiogroup" aria-label="3MF export layout">
+              <button
+                type="button"
+                role="radio"
+                aria-checked={exportAs === 'multiple'}
+                className={exportAs === 'multiple' ? 'primary' : ''}
+                onClick={() => setExportAs('multiple')}
+              >
+                Multiple objects
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked={exportAs === 'single'}
+                className={exportAs === 'single' ? 'primary' : ''}
+                onClick={() => setExportAs('single')}
+              >
+                Single object
+              </button>
+            </div>
+            <p className="muted tiny">
+              {exportAs === 'single'
+                ? 'One object made of all parts — moves as one on the plate; each part keeps its own height and colour.'
+                : 'Each part is its own object on the plate — move, scale or assign filament per object.'}
+            </p>
             <button
               type="button"
               className="primary wide"
               disabled={extruded.length === 0 || busy}
               onClick={export3mf}
             >
-              Export multi-part 3MF
+              {exportAs === 'single' ? 'Export 3MF · single object' : 'Export 3MF · multiple objects'}
             </button>
             <p className="muted tiny">
-              {extruded.length} mesh object(s) · {formatCount(totalTris)} tris
+              {extruded.length} part(s) ·{' '}
+              {exportAs === 'single' && extruded.length > 1 ? '1 object' : `${extruded.length} object(s)`} ·{' '}
+              {formatCount(totalTris)} tris
             </p>
           </section>
           </>

@@ -89,7 +89,7 @@ function Figure({ title, children, caption }: { title: string; children: ReactNo
 }
 
 /* ---------------- 1. Overview top view ---------------- */
-function TopOverview({ p, d }: { p: HirthParameters; d: HirthDerived }) {
+export function TopOverview({ p, d }: { p: HirthParameters; d: HirthDerived }) {
   const S = 340;
   const cx = S / 2;
   const cy = S / 2;
@@ -124,7 +124,13 @@ function TopOverview({ p, d }: { p: HirthParameters; d: HirthDerived }) {
       {[L.innerOffset, L.outerOffset].map((a, i) => (
         <g key={i}>
           <line x1={X(a)} x2={X(a)} y1={14} y2={S - 14} stroke={C.plane} strokeDasharray="6 4" strokeWidth="1" />
-          <text x={X(a) + 3} y={i === 0 ? 24 : 38} fontSize="10" fill={C.plane}>
+          <text
+            x={i === 0 ? X(a) + 4 : X(a) - 4}
+            y={i === 0 ? 26 : 40}
+            fontSize="10"
+            fill={C.plane}
+            textAnchor={i === 0 ? 'start' : 'end'}
+          >
             {i === 0 ? 'A1' : 'A2'} = {f3(a)}
           </text>
         </g>
@@ -142,7 +148,7 @@ function TopOverview({ p, d }: { p: HirthParameters; d: HirthDerived }) {
 }
 
 /* ---------------- 2. Base vs top groove phase (top view detail) ---------------- */
-function PhaseDetail({ d, offset, color, fill, label }: { d: HirthDerived; offset: number; color: string; fill: string; label: string }) {
+export function PhaseDetail({ d, offset, color, fill, label, showLabel = true }: { d: HirthDerived; offset: number; color: string; fill: string; label: string; showLabel?: boolean }) {
   const W = 260;
   const H = 170;
   const L = d.loft;
@@ -190,15 +196,17 @@ function PhaseDetail({ d, offset, color, fill, label }: { d: HirthDerived; offse
       <text x={W - 10} y={H - 10} fontSize="10" fill={color} textAnchor="end">
         groove centre {f3(offset * RAD2DEG)}°
       </text>
-      <text x={12} y={18} fontSize="10" fill={C.text}>
-        {label}
-      </text>
+      {showLabel && (
+        <text x={12} y={18} fontSize="10" fill={C.text}>
+          {label}
+        </text>
+      )}
     </svg>
   );
 }
 
 /* ---------------- 3. Triangle sketches on A1 / A2 ---------------- */
-function TriangleSketch({ p, d }: { p: HirthParameters; d: HirthDerived }) {
+export function TriangleSketch({ p, d }: { p: HirthParameters; d: HirthDerived }) {
   const L = d.loft;
   const W = 520;
   const H = 210;
@@ -226,8 +234,8 @@ function TriangleSketch({ p, d }: { p: HirthParameters; d: HirthDerived }) {
         {/* body section under the top face */}
         <rect x={i * panelW + 16} y={Zp(p.bodyThickness)} width={panelW - 32} height={Zp(apexZ - 0.6 * p.toothDepth) - Zp(p.bodyThickness)} fill={C.body} />
         <line x1={i * panelW + 16} x2={(i + 1) * panelW - 16} y1={Zp(p.bodyThickness)} y2={Zp(p.bodyThickness)} stroke={C.bodyStroke} />
-        <text x={i * panelW + 20} y={Zp(p.bodyThickness) + 12} fontSize="9" fill={C.dim}>
-          top face Z = T = {f3(p.bodyThickness)}
+        <text x={i * panelW + 20} y={Zp(apexZ - 0.6 * p.toothDepth) - 5} fontSize="9" fill={C.dim}>
+          top face Z = {f3(p.bodyThickness)}
         </text>
         <polygon
           points={`${Yp(-w / 2)},${Zp(p.bodyThickness)} ${Yp(w / 2)},${Zp(p.bodyThickness)} ${Yp(0)},${Zp(apexZ)}`}
@@ -260,7 +268,7 @@ function TriangleSketch({ p, d }: { p: HirthParameters; d: HirthDerived }) {
 }
 
 /* ---------------- 4. Side section (XZ through a groove centre) ---------------- */
-function SideSection({ p, d }: { p: HirthParameters; d: HirthDerived }) {
+export function SideSection({ p, d }: { p: HirthParameters; d: HirthDerived }) {
   const L = d.loft;
   const W = 520;
   const H = 230;

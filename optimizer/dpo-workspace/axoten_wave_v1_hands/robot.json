@@ -1,0 +1,483 @@
+{
+  "format": "dhorix-robot",
+  "version": 1,
+  "name": "Axoten Wave V1",
+  "links": [
+    {
+      "name": "body",
+      "mass_kg": 0.22,
+      "shape": {
+        "kind": "box",
+        "size_mm": [
+          60.753492,
+          70.30679,
+          67.24125
+        ]
+      },
+      "offset_mm": [
+        7.546079000000002,
+        0.3905390000000004,
+        41.622165
+      ],
+      "foot": false,
+      "color": [
+        236,
+        232,
+        226
+      ],
+      "mesh": {
+        "file": "parts/body.obj",
+        "sha256": "ef6dd4e42d46627ab54d074eb0873128189aed2db3a7e6a8bb15ddb1391ce822",
+        "volume_mm3": 149433.13285162984,
+        "centroid_mm": [
+          7.776823780816515,
+          0.6084490685635281,
+          38.047607044000934
+        ],
+        "triangles": 13998
+      }
+    },
+    {
+      "name": "head",
+      "mass_kg": 0.11,
+      "shape": {
+        "kind": "box",
+        "size_mm": [
+          94.10385099999999,
+          103.101505,
+          105.702659
+        ]
+      },
+      "offset_mm": [
+        -8.090553500000002,
+        0.4158955000000013,
+        52.1857645
+      ],
+      "foot": false,
+      "color": [
+        240,
+        130,
+        40
+      ],
+      "mesh": {
+        "file": "parts/head.obj",
+        "sha256": "0324c8e4b6ea5d04a4390f0707373ef20814af99da9dcf6e0a733e3499ef8166",
+        "volume_mm3": 395621.85280764784,
+        "centroid_mm": [
+          -8.15700939863983,
+          1.474280397641899,
+          38.68090891893306
+        ],
+        "triangles": 13222
+      }
+    },
+    {
+      "name": "left_arm",
+      "mass_kg": 0.02,
+      "shape": {
+        "kind": "box",
+        "size_mm": [
+          21.851435000000002,
+          28.793487,
+          23.940629
+        ]
+      },
+      "offset_mm": [
+        1.5906615000000004,
+        11.4936675,
+        3.4852295
+      ],
+      "foot": false,
+      "color": [
+        236,
+        232,
+        226
+      ],
+      "mesh": {
+        "file": "parts/left_arm.obj",
+        "sha256": "37022dd38ddedfd4d881c8ef3046287ca57fa2a716ccebdcc2d5b1daa950c566",
+        "volume_mm3": 6556.110142296404,
+        "centroid_mm": [
+          1.710087585982409,
+          12.184771924450896,
+          3.3937973139380944
+        ],
+        "triangles": 12846
+      }
+    },
+    {
+      "name": "left_hand",
+      "mass_kg": 0.01,
+      "shape": {
+        "kind": "box",
+        "size_mm": [
+          17.556308,
+          24.871811,
+          23.535534000000002
+        ]
+      },
+      "offset_mm": [
+        1.521719,
+        9.745220499999999,
+        5.1438690000000005
+      ],
+      "foot": false,
+      "color": [
+        236,
+        232,
+        226
+      ],
+      "mesh": {
+        "file": "parts/left_hand.obj",
+        "sha256": "af2b6b33d34fce714cd2369b5ef87fa6e631da0d5a04e979be64acf60e0cfffd",
+        "volume_mm3": 3831.183727390672,
+        "centroid_mm": [
+          1.8814810962378452,
+          9.432481897788357,
+          3.72127889065889
+        ],
+        "triangles": 12414
+      }
+    },
+    {
+      "name": "right_arm",
+      "mass_kg": 0.02,
+      "shape": {
+        "kind": "box",
+        "size_mm": [
+          20.229466,
+          28.865557000000003,
+          23.888355
+        ]
+      },
+      "offset_mm": [
+        1.006525,
+        -11.9277485,
+        3.3346955000000005
+      ],
+      "foot": false,
+      "color": [
+        236,
+        232,
+        226
+      ],
+      "mesh": {
+        "file": "parts/right_arm.obj",
+        "sha256": "9104de5e82b31ec3310b823a5e98105c6e20d84cecf7346ffac1a57c027aee83",
+        "volume_mm3": 6587.832026998617,
+        "centroid_mm": [
+          1.1135235548994848,
+          -12.421078578521726,
+          3.1620875277229383
+        ],
+        "triangles": 7148
+      }
+    },
+    {
+      "name": "right_hand",
+      "mass_kg": 0.01,
+      "shape": {
+        "kind": "box",
+        "size_mm": [
+          17.88709,
+          26.175308,
+          25.734859
+        ]
+      },
+      "offset_mm": [
+        -0.15534099999999995,
+        -10.092068000000001,
+        3.7923145
+      ],
+      "foot": false,
+      "color": [
+        236,
+        232,
+        226
+      ],
+      "mesh": {
+        "file": "parts/right_hand.obj",
+        "sha256": "199743270dc65951ca4a4af27fe2dc2319b73d29599da5baacb3de10ac5ad136",
+        "volume_mm3": 3962.072882516297,
+        "centroid_mm": [
+          -0.24841145476649143,
+          -9.683056945610309,
+          3.4756164791784667
+        ],
+        "triangles": 6074
+      }
+    },
+    {
+      "name": "left_foot",
+      "mass_kg": 0.035,
+      "shape": {
+        "kind": "box",
+        "size_mm": [
+          34.870793,
+          32.427060999999995,
+          31.47271
+        ]
+      },
+      "offset_mm": [
+        9.721704500000001,
+        5.9231745,
+        -4.761030000000001
+      ],
+      "foot": true,
+      "color": [
+        236,
+        232,
+        226
+      ],
+      "mesh": {
+        "file": "parts/left_foot.obj",
+        "sha256": "0bfbc264bceb722a4439d14320e57712412eaad63ad876a9430984fdf8f87f8e",
+        "volume_mm3": 14005.24297574753,
+        "centroid_mm": [
+          10.066187400942525,
+          5.3441241747132935,
+          -4.732468808307987
+        ],
+        "triangles": 12474
+      }
+    },
+    {
+      "name": "right_foot",
+      "mass_kg": 0.035,
+      "shape": {
+        "kind": "box",
+        "size_mm": [
+          35.510774999999995,
+          32.416334,
+          31.714427999999998
+        ]
+      },
+      "offset_mm": [
+        7.649613499999999,
+        -7.392675,
+        -5.944718999999999
+      ],
+      "foot": true,
+      "color": [
+        236,
+        232,
+        226
+      ],
+      "mesh": {
+        "file": "parts/right_foot.obj",
+        "sha256": "4685920cf77f1165e9cccb0e23e687901afceb46e11d3eed35d64ad69770eaa9",
+        "volume_mm3": 14133.226914212428,
+        "centroid_mm": [
+          7.760285902228121,
+          -6.84018260550225,
+          -5.733523636563001
+        ],
+        "triangles": 12470
+      }
+    },
+    {
+      "name": "tail",
+      "mass_kg": 0.03,
+      "shape": {
+        "kind": "box",
+        "size_mm": [
+          44.309923,
+          86.746081,
+          50.317318
+        ]
+      },
+      "offset_mm": [
+        -11.975485499999998,
+        20.9792775,
+        3.7613030000000016
+      ],
+      "foot": true,
+      "color": [
+        240,
+        130,
+        40
+      ],
+      "mesh": {
+        "file": "parts/tail.obj",
+        "sha256": "bf6ffac2b9a8cfd65e472dece28e8f131913a97d3290bf2748dcbb46c730657d",
+        "volume_mm3": 57116.07372602871,
+        "centroid_mm": [
+          -10.318821376598857,
+          18.89672522548578,
+          -0.05860259865703007
+        ],
+        "triangles": 12786
+      }
+    }
+  ],
+  "joints": [
+    {
+      "name": "head_yaw",
+      "parent": "body",
+      "child": "head",
+      "origin_mm": [
+        6.7,
+        -0.2,
+        75.0
+      ],
+      "axis": [
+        0.01,
+        0.0,
+        1.0
+      ],
+      "limits_deg": [
+        -60.0,
+        60.0
+      ],
+      "max_torque_nm": 0.21,
+      "max_speed_dps": 600.0
+    },
+    {
+      "name": "left_shoulder",
+      "parent": "body",
+      "child": "left_arm",
+      "origin_mm": [
+        15.3,
+        24.2,
+        58.0
+      ],
+      "axis": [
+        0.0,
+        0.96,
+        0.29
+      ],
+      "limits_deg": [
+        -90.0,
+        90.0
+      ],
+      "max_torque_nm": 0.21,
+      "max_speed_dps": 600.0
+    },
+    {
+      "name": "left_wrist",
+      "parent": "left_arm",
+      "child": "left_hand",
+      "origin_mm": [
+        3.4,
+        23.1,
+        6.2
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "limits_deg": [
+        -60.0,
+        60.0
+      ],
+      "max_torque_nm": 0.21,
+      "max_speed_dps": 600.0
+    },
+    {
+      "name": "right_shoulder",
+      "parent": "body",
+      "child": "right_arm",
+      "origin_mm": [
+        9.9,
+        -23.0,
+        58.2
+      ],
+      "axis": [
+        0.06,
+        -0.95,
+        0.32
+      ],
+      "limits_deg": [
+        -90.0,
+        90.0
+      ],
+      "max_torque_nm": 0.21,
+      "max_speed_dps": 600.0
+    },
+    {
+      "name": "right_wrist",
+      "parent": "right_arm",
+      "child": "right_hand",
+      "origin_mm": [
+        2.0,
+        -23.31,
+        6.38
+      ],
+      "axis": [
+        -1.0,
+        -0.06,
+        0.0
+      ],
+      "limits_deg": [
+        -60.0,
+        60.0
+      ],
+      "max_torque_nm": 0.21,
+      "max_speed_dps": 600.0
+    },
+    {
+      "name": "left_hip",
+      "parent": "body",
+      "child": "left_foot",
+      "origin_mm": [
+        23.8,
+        22.9,
+        20.9
+      ],
+      "axis": [
+        0.58,
+        0.62,
+        -0.52
+      ],
+      "limits_deg": [
+        -45.0,
+        45.0
+      ],
+      "max_torque_nm": 0.21,
+      "max_speed_dps": 600.0
+    },
+    {
+      "name": "right_hip",
+      "parent": "body",
+      "child": "right_foot",
+      "origin_mm": [
+        26.1,
+        -20.8,
+        21.8
+      ],
+      "axis": [
+        0.58,
+        -0.61,
+        -0.53
+      ],
+      "limits_deg": [
+        -45.0,
+        45.0
+      ],
+      "max_torque_nm": 0.21,
+      "max_speed_dps": 600.0
+    },
+    {
+      "name": "tail_yaw",
+      "parent": "body",
+      "child": "tail",
+      "origin_mm": [
+        -17.4,
+        3.6,
+        22.4
+      ],
+      "axis": [
+        -0.94,
+        0.06,
+        -0.33
+      ],
+      "limits_deg": [
+        -30.0,
+        30.0
+      ],
+      "max_torque_nm": 0.21,
+      "max_speed_dps": 600.0
+    }
+  ]
+}

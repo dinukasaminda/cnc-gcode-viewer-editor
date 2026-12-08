@@ -1,0 +1,15 @@
+{
+  "$schema": "../../../schemas/pid.schema.json",
+  "format": "dhx",
+  "version": 1,
+  "kind": "pid",
+  "description": "PID gains and the step test to tune them",
+  "joint": "right_ankle",
+  "kp": 3.92,
+  "ki": 1.96,
+  "kd": 0.196,
+  "start_deg": 0.0,
+  "target_deg": 30.0,
+  "duration_s": 1.5,
+  "max_overshoot_pct": 5.0
+}

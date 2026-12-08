@@ -1,0 +1,6 @@
+ for that robot each parts can we create a file format for that we are editing that parts in that file as a text based  file name as dhx strcutured parts and relative positions and part origins and component orign, object origin, and each  geometry as in a file low poly data  also if neded curved data. all things are file data text based anyone can edit that file and update it rereder it , i think json is better, also use folder strcuture for each components. one file one components, object have multiple components , components have multiple parts in same file 
+ this is easy to manage and recreaete finetune robot strcuture all parts can have material type, color and texture properties(gloss/matte)
+ joints/ rings also json files 
+ each project is a  main folder and it contain each json files for rigs, texture, objects componetns parts, pid, and logics.
+ for pid tuiing we can use structured moduled files like json with code as a python scripts
+create documentation htmls for read any ai or  human so they can understand how we can use 

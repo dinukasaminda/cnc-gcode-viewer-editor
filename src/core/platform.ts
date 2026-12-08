@@ -79,3 +79,52 @@ export async function saveDataUrl(dataUrl: string, filename: string): Promise<bo
   const res = await fetch(dataUrl);
   return saveFile(await res.blob(), filename);
 }
+
+export interface NamedFile {
+  name: string;
+  blob: Blob;
+}
+
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Save several files at once.
+ * - Desktop: pick a folder once, every file is written into it.
+ * - Web: one download per file (the browser may ask to allow multiple downloads).
+ * Resolves the number of files written (0 when the folder picker was cancelled).
+ */
+export async function saveFiles(files: NamedFile[]): Promise<number> {
+  if (files.length === 0) return 0;
+  if (isDesktop()) {
+    try {
+      const [{ open }, { writeFile }, { join }] = await Promise.all([
+        import('@tauri-apps/plugin-dialog'),
+        import('@tauri-apps/plugin-fs'),
+        import('@tauri-apps/api/path'),
+      ]);
+      const dir = await open({ directory: true, multiple: false, title: `Choose a folder for ${files.length} file(s)` });
+      if (!dir || Array.isArray(dir)) return 0;
+      for (const f of files) {
+        await writeFile(await join(dir, f.name), new Uint8Array(await f.blob.arrayBuffer()));
+      }
+      return files.length;
+    } catch (err) {
+      console.error('Native folder save failed, falling back to downloads', err);
+    }
+  }
+  for (const f of files) {
+    browserDownload(f.blob, f.name);
+    await pause(250);
+  }
+  return files.length;
+}
+
+/** Bundle files into one .zip and save it. */
+export async function saveFilesAsZip(files: NamedFile[], zipName: string): Promise<boolean> {
+  const { zipSync } = await import('fflate');
+  const entries: Record<string, Uint8Array> = {};
+  for (const f of files) entries[f.name] = new Uint8Array(await f.blob.arrayBuffer());
+  // Images are already compressed — store without deflate.
+  const zipped = zipSync(entries, { level: 0 });
+  return saveFile(zipped, zipName.endsWith('.zip') ? zipName : `${zipName}.zip`, 'application/zip');
+}

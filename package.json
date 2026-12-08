@@ -10,10 +10,12 @@
     "preview": "vite preview",
     "test:sample": "node scripts/test-sample.mjs && node scripts/sim-sample.mjs && node scripts/test-rewrite.mjs",
     "test:hirth": "node scripts/test-hirth.ts",
+    "test:timelapse": "node scripts/test-timelapse.ts",
     "tauri": "tauri",
     "desktop:dev": "tauri dev",
     "desktop:build": "tauri build",
-    "desktop:install": "tauri build --bundles app && rm -rf \"/Applications/Dhorix Prints.app\" && ditto \"src-tauri/target/release/bundle/macos/Dhorix Prints.app\" \"/Applications/Dhorix Prints.app\""
+    "desktop:install": "tauri build --bundles app && rm -rf \"/Applications/Dhorix Prints.app\" && ditto \"src-tauri/target/release/bundle/macos/Dhorix Prints.app\" \"/Applications/Dhorix Prints.app\"",
+    "test:leg": "node scripts/test-robot-leg.ts"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.13.0",

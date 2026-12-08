@@ -15,6 +15,13 @@ tauri-build = { version = "2", features = [] }
 tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
 tauri-plugin-fs = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Dhorix Print Optimizer engine (merged into ../optimizer).
+dpo-core = { path = "../optimizer/crates/dpo-core" }
+dpo-io = { path = "../optimizer/crates/dpo-io" }
+dpo-mesh = { path = "../optimizer/crates/dpo-mesh" }
+dpo-optimize = { path = "../optimizer/crates/dpo-optimize" }
 
 [profile.release]
 codegen-units = 1

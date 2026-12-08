@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "fixtures": [
+    {
+      "id": "FX-CUBE",
+      "path": "cube_20mm.obj",
+      "source": "Original synthetic fixture created in this repository; no third-party model bytes",
+      "third_party_license": null,
+      "sha256": "7bdefc83a06f4be74892226e0a96d76ba7d582453a0fdbc0a3f97356c0c9bccc",
+      "input_units": "millimetres",
+      "expected": {
+        "vertices": 8,
+        "triangles": 12,
+        "components": 1,
+        "dimensions_mm": [
+          20.0,
+          20.0,
+          20.0
+        ],
+        "surface_area_mm2": 2400.0,
+        "volume_mm3": 8000.0,
+        "boundary_edges": 0
+      },
+      "slicer_validation": "not_run",
+      "physical_validation": "not_run"
+    },
+    {
+      "id": "FX-OVERHANG-LEDGE",
+      "path": "overhang_ledge.obj",
+      "source": "Original synthetic L-shaped ledge created in this repository; no third-party model bytes",
+      "third_party_license": null,
+      "sha256": "ec6e3d86b090224d69a9f48a3f486f18345fe95e58eed77954fe58551f3cf874",
+      "input_units": "millimetres",
+      "expected": {
+        "vertices": 12,
+        "triangles": 20,
+        "components": 1,
+        "dimensions_mm": [
+          30.0,
+          10.0,
+          40.0
+        ],
+        "surface_area_mm2": 2600.0,
+        "volume_mm3": 6000.0,
+        "boundary_edges": 0
+      },
+      "slicer_validation": "not_run",
+      "physical_validation": "not_run"
+    },
+    {
+      "id": "FX-CUBE-3MF",
+      "path": "cube_20mm.3mf",
+      "source": "Original synthetic cube from this repository, packaged by scripts/generate_3mf_fixture.py; no third-party model bytes",
+      "third_party_license": null,
+      "sha256": "0b2f2a98ba977d26010f5193db1ff80a141b69bc976aea44b7afa6a290aca6f7",
+      "input_units": "millimetres",
+      "expected": {
+        "vertices": 8,
+        "triangles": 12,
+        "components": 1,
+        "dimensions_mm": [
+          20.0,
+          20.0,
+          20.0
+        ],
+        "surface_area_mm2": 2400.0,
+        "volume_mm3": 8000.0,
+        "boundary_edges": 0
+      },
+      "slicer_validation": "not_run",
+      "physical_validation": "not_run"
+    },
+    {
+      "id": "FX-BRIDGE-ARCH",
+      "path": "bridge_arch.obj",
+      "source": "Original synthetic \u03a0 arch created in this repository; no third-party model bytes",
+      "third_party_license": null,
+      "sha256": "81642374814cfc894a45ffa45faa207f24b031896c901a6e1b3afd651c5d13ed",
+      "input_units": "millimetres",
+      "expected": {
+        "vertices": 24,
+        "triangles": 44,
+        "components": 1,
+        "dimensions_mm": [
+          40.0,
+          10.0,
+          20.0
+        ],
+        "surface_area_mm2": 2560.0,
+        "volume_mm3": 5600.0,
+        "boundary_edges": 0
+      },
+      "slicer_validation": "not_run",
+      "physical_validation": "not_run"
+    },
+    {
+      "id": "FX-SUPPORT-SHELF",
+      "path": "support_shelf.obj",
+      "source": "Original synthetic C-bracket created in this repository; no third-party model bytes",
+      "third_party_license": null,
+      "sha256": "7e9d08e9edc8edb6e1c04891a35427fe5454c3a5dbbc0390bc302a1b657a847e",
+      "input_units": "millimetres",
+      "expected": {
+        "vertices": 18,
+        "triangles": 32,
+        "components": 1,
+        "dimensions_mm": [
+          30.0,
+          10.0,
+          20.0
+        ],
+        "surface_area_mm2": 1900.0,
+        "volume_mm3": 3000.0,
+        "boundary_edges": 0
+      },
+      "slicer_validation": "not_run",
+      "physical_validation": "not_run"
+    }
+  ]
+}

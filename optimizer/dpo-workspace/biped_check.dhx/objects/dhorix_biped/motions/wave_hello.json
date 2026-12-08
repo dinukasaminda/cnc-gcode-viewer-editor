@@ -1,0 +1,55 @@
+{
+  "$schema": "../../../schemas/motion.schema.json",
+  "format": "dhx",
+  "version": 1,
+  "kind": "motion",
+  "description": "Raise the right arm and wave the forearm",
+  "name": "wave_hello",
+  "keyframes": [
+    {
+      "time_s": 0,
+      "angles_deg": {
+        "right_shoulder": 0,
+        "right_elbow": 0
+      }
+    },
+    {
+      "time_s": 0.6,
+      "angles_deg": {
+        "right_shoulder": 100,
+        "right_elbow": 20
+      }
+    },
+    {
+      "time_s": 0.9,
+      "angles_deg": {
+        "right_elbow": 70
+      }
+    },
+    {
+      "time_s": 1.2,
+      "angles_deg": {
+        "right_elbow": 20
+      }
+    },
+    {
+      "time_s": 1.5,
+      "angles_deg": {
+        "right_elbow": 70
+      }
+    },
+    {
+      "time_s": 1.8,
+      "angles_deg": {
+        "right_elbow": 20
+      }
+    },
+    {
+      "time_s": 2.4,
+      "angles_deg": {
+        "right_shoulder": 0,
+        "right_elbow": 0
+      }
+    }
+  ]
+}

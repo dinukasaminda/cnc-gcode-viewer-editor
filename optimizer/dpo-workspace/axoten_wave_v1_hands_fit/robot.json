@@ -1,0 +1,384 @@
+{
+  "format": "dhorix-robot",
+  "version": 1,
+  "name": "Axoten Wave V1",
+  "links": [
+    {
+      "name": "body",
+      "mass_kg": 0.22,
+      "shape": {
+        "kind": "box",
+        "size_mm": [
+          60.7,
+          70.3,
+          67.2
+        ]
+      },
+      "offset_mm": [
+        7.55,
+        0.35,
+        41.6
+      ],
+      "foot": false,
+      "color": [
+        236,
+        232,
+        226
+      ]
+    },
+    {
+      "name": "head",
+      "mass_kg": 0.11,
+      "shape": {
+        "kind": "box",
+        "size_mm": [
+          94.1,
+          103.2,
+          105.7
+        ]
+      },
+      "offset_mm": [
+        -8.05,
+        0.4,
+        52.15
+      ],
+      "foot": false,
+      "color": [
+        240,
+        130,
+        40
+      ]
+    },
+    {
+      "name": "left_arm",
+      "mass_kg": 0.02,
+      "shape": {
+        "kind": "box",
+        "size_mm": [
+          21.8,
+          28.8,
+          24.0
+        ]
+      },
+      "offset_mm": [
+        1.6,
+        11.5,
+        3.5
+      ],
+      "foot": false,
+      "color": [
+        236,
+        232,
+        226
+      ]
+    },
+    {
+      "name": "left_hand",
+      "mass_kg": 0.01,
+      "shape": {
+        "kind": "box",
+        "size_mm": [
+          17.6,
+          24.9,
+          23.5
+        ]
+      },
+      "offset_mm": [
+        1.5,
+        9.75,
+        5.15
+      ],
+      "foot": false,
+      "color": [
+        236,
+        232,
+        226
+      ]
+    },
+    {
+      "name": "right_arm",
+      "mass_kg": 0.02,
+      "shape": {
+        "kind": "box",
+        "size_mm": [
+          20.23,
+          28.87,
+          23.89
+        ]
+      },
+      "offset_mm": [
+        1.0,
+        -11.93,
+        3.34
+      ],
+      "foot": false,
+      "color": [
+        236,
+        232,
+        226
+      ]
+    },
+    {
+      "name": "right_hand",
+      "mass_kg": 0.01,
+      "shape": {
+        "kind": "box",
+        "size_mm": [
+          17.89,
+          26.17,
+          25.72
+        ]
+      },
+      "offset_mm": [
+        -0.16,
+        -10.09,
+        3.79
+      ],
+      "foot": false,
+      "color": [
+        236,
+        232,
+        226
+      ]
+    },
+    {
+      "name": "left_foot",
+      "mass_kg": 0.035,
+      "shape": {
+        "kind": "box",
+        "size_mm": [
+          34.9,
+          32.4,
+          31.5
+        ]
+      },
+      "offset_mm": [
+        9.75,
+        5.9,
+        -4.75
+      ],
+      "foot": true,
+      "color": [
+        236,
+        232,
+        226
+      ]
+    },
+    {
+      "name": "right_foot",
+      "mass_kg": 0.035,
+      "shape": {
+        "kind": "box",
+        "size_mm": [
+          35.5,
+          32.4,
+          31.7
+        ]
+      },
+      "offset_mm": [
+        7.65,
+        -7.4,
+        -5.95
+      ],
+      "foot": true,
+      "color": [
+        236,
+        232,
+        226
+      ]
+    },
+    {
+      "name": "tail",
+      "mass_kg": 0.03,
+      "shape": {
+        "kind": "box",
+        "size_mm": [
+          44.3,
+          86.8,
+          50.3
+        ]
+      },
+      "offset_mm": [
+        -11.95,
+        21.0,
+        3.75
+      ],
+      "foot": true,
+      "color": [
+        240,
+        130,
+        40
+      ]
+    }
+  ],
+  "joints": [
+    {
+      "name": "head_yaw",
+      "parent": "body",
+      "child": "head",
+      "origin_mm": [
+        6.7,
+        -0.2,
+        75.0
+      ],
+      "axis": [
+        0.01,
+        0.0,
+        1.0
+      ],
+      "limits_deg": [
+        -60.0,
+        60.0
+      ],
+      "max_torque_nm": 0.21,
+      "max_speed_dps": 600.0
+    },
+    {
+      "name": "left_shoulder",
+      "parent": "body",
+      "child": "left_arm",
+      "origin_mm": [
+        15.3,
+        24.2,
+        58.0
+      ],
+      "axis": [
+        0.0,
+        0.96,
+        0.29
+      ],
+      "limits_deg": [
+        -90.0,
+        90.0
+      ],
+      "max_torque_nm": 0.21,
+      "max_speed_dps": 600.0
+    },
+    {
+      "name": "left_wrist",
+      "parent": "left_arm",
+      "child": "left_hand",
+      "origin_mm": [
+        3.4,
+        23.1,
+        6.2
+      ],
+      "axis": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "limits_deg": [
+        -60.0,
+        60.0
+      ],
+      "max_torque_nm": 0.21,
+      "max_speed_dps": 600.0
+    },
+    {
+      "name": "right_shoulder",
+      "parent": "body",
+      "child": "right_arm",
+      "origin_mm": [
+        9.9,
+        -23.0,
+        58.2
+      ],
+      "axis": [
+        0.06,
+        -0.95,
+        0.32
+      ],
+      "limits_deg": [
+        -90.0,
+        90.0
+      ],
+      "max_torque_nm": 0.21,
+      "max_speed_dps": 600.0
+    },
+    {
+      "name": "right_wrist",
+      "parent": "right_arm",
+      "child": "right_hand",
+      "origin_mm": [
+        2.0,
+        -23.31,
+        6.38
+      ],
+      "axis": [
+        -1.0,
+        -0.06,
+        0.0
+      ],
+      "limits_deg": [
+        -60.0,
+        60.0
+      ],
+      "max_torque_nm": 0.21,
+      "max_speed_dps": 600.0
+    },
+    {
+      "name": "left_hip",
+      "parent": "body",
+      "child": "left_foot",
+      "origin_mm": [
+        23.8,
+        22.9,
+        20.9
+      ],
+      "axis": [
+        0.58,
+        0.62,
+        -0.52
+      ],
+      "limits_deg": [
+        -45.0,
+        45.0
+      ],
+      "max_torque_nm": 0.21,
+      "max_speed_dps": 600.0
+    },
+    {
+      "name": "right_hip",
+      "parent": "body",
+      "child": "right_foot",
+      "origin_mm": [
+        26.1,
+        -20.8,
+        21.8
+      ],
+      "axis": [
+        0.58,
+        -0.61,
+        -0.53
+      ],
+      "limits_deg": [
+        -45.0,
+        45.0
+      ],
+      "max_torque_nm": 0.21,
+      "max_speed_dps": 600.0
+    },
+    {
+      "name": "tail_yaw",
+      "parent": "body",
+      "child": "tail",
+      "origin_mm": [
+        -17.4,
+        3.6,
+        22.4
+      ],
+      "axis": [
+        -0.94,
+        0.06,
+        -0.33
+      ],
+      "limits_deg": [
+        -30.0,
+        30.0
+      ],
+      "max_torque_nm": 0.21,
+      "max_speed_dps": 600.0
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "../../schemas/object.schema.json",
+  "format": "dhx",
+  "version": 1,
+  "kind": "object",
+  "description": "One robot: its components, joints, materials, rig, motions and PID",
+  "name": "Axoten Wave V1",
+  "components": ["objects/axoten_wave_v1/components/body.json", "objects/axoten_wave_v1/components/head.json", "objects/axoten_wave_v1/components/left_arm.json", "objects/axoten_wave_v1/components/left_hand.json", "objects/axoten_wave_v1/components/right_arm.json", "objects/axoten_wave_v1/components/right_hand.json", "objects/axoten_wave_v1/components/left_foot.json", "objects/axoten_wave_v1/components/right_foot.json", "objects/axoten_wave_v1/components/tail.json"],
+  "joints": ["objects/axoten_wave_v1/joints/head_yaw.json", "objects/axoten_wave_v1/joints/left_shoulder.json", "objects/axoten_wave_v1/joints/left_wrist.json", "objects/axoten_wave_v1/joints/right_shoulder.json", "objects/axoten_wave_v1/joints/right_wrist.json", "objects/axoten_wave_v1/joints/left_hip.json", "objects/axoten_wave_v1/joints/right_hip.json", "objects/axoten_wave_v1/joints/tail_yaw.json"],
+  "materials": ["materials/pla_ece8e2.json", "materials/pla_f08228.json"],
+  "motions": ["objects/axoten_wave_v1/motions/look_around.json", "objects/axoten_wave_v1/motions/tail_wag.json", "objects/axoten_wave_v1/motions/wave_hello.json", "objects/axoten_wave_v1/motions/arms_turn.json", "objects/axoten_wave_v1/motions/hands_up.json", "objects/axoten_wave_v1/motions/kick.json"],
+  "origin_mm": [0.0, 0.0, 0.0],
+  "pid": ["objects/axoten_wave_v1/pid/head_yaw.json", "objects/axoten_wave_v1/pid/left_shoulder.json", "objects/axoten_wave_v1/pid/left_wrist.json", "objects/axoten_wave_v1/pid/right_shoulder.json", "objects/axoten_wave_v1/pid/right_wrist.json", "objects/axoten_wave_v1/pid/left_hip.json", "objects/axoten_wave_v1/pid/right_hip.json", "objects/axoten_wave_v1/pid/tail_yaw.json"],
+  "rig": "objects/axoten_wave_v1/rig.json",
+  "root": "body"
+}

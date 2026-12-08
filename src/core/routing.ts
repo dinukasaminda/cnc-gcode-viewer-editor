@@ -1,6 +1,6 @@
 import { isDesktop } from './platform';
 
-export type AppToolId = 'image3d' | 'perfboard' | 'simplify' | 'pcb' | 'hirth';
+export type AppToolId = 'timelapse' | 'optimizer' | 'leg' | 'image3d' | 'perfboard' | 'simplify' | 'pcb' | 'hirth' | 'assets';
 export type AppRoute = 'home' | AppToolId;
 
 export interface AppTool {
@@ -11,13 +11,43 @@ export interface AppTool {
   description: string;
   /** Longer copy for the home page card. */
   blurb: string;
-  category: '3D print' | 'Electronics' | 'CNC';
+  category: '3D print' | 'Electronics' | 'CNC' | 'Images' | 'Robotics';
   /** Accent colour for the home card. */
   accent: string;
 }
 
 /** Order = order on the home page and in the tab bar. */
 export const APP_TOOLS: AppTool[] = [
+  {
+    id: 'timelapse',
+    path: '/tools/gcode-timelapse',
+    label: 'G-code Timelapse',
+    short: 'TL',
+    description: 'View sliced G-code, plan capture layers, inject safe parking moves',
+    blurb: 'Open a sliced print, see every layer in 3D, choose frames for a timelapse, find a safe parking spot and export validated G-code for Dhorix Timelapse Studio.',
+    category: '3D print',
+    accent: '#f0b429',
+  },
+  {
+    id: 'optimizer',
+    path: '/tools/print-optimizer',
+    label: 'Print Optimizer',
+    short: 'PO',
+    description: 'Orientation, overhangs, symmetry, structure — Dhorix Print Optimizer',
+    blurb: 'Screen print orientations, map overhangs, bridges and support landing, check symmetry, then open structural analysis, topology, printer parameters or the robot lab.',
+    category: '3D print',
+    accent: '#5ec2ff',
+  },
+  {
+    id: 'leg',
+    path: '/tools/quadruped-leg',
+    label: 'Quadruped Leg (8-DOF)',
+    short: 'LEG',
+    description: 'Robot leg mechanism: knee options A–D, servo sizing, 3D model, CAD drawings',
+    blurb: 'Size an 8-DOF quadruped leg: servo torques and speeds, knee actuation options A–D, structure checks, optimizer, a 3D model you can pose by dragging, PDF drawings and Fusion 360 parameters.',
+    category: 'Robotics',
+    accent: '#9f7aea',
+  },
   {
     id: 'hirth',
     path: '/tools/hirth-coupling',
@@ -27,6 +57,16 @@ export const APP_TOOLS: AppTool[] = [
     blurb: 'Design an indexed, bolt-adjustable serrated joint for arms and mounts. Every dimension is calculated live and shown in 3D to verify.',
     category: '3D print',
     accent: '#e0a050',
+  },
+  {
+    id: 'assets',
+    path: '/tools/image-assets',
+    label: 'Image Assets',
+    short: 'IMG',
+    description: 'Crop named parts from one image — PNG / JPEG',
+    blurb: 'Cut several named images out of one picture — Front, Right, Back, Left, Top, Bottom or your own parts — and save them as PNG or JPEG.',
+    category: 'Images',
+    accent: '#4fd1c5',
   },
   {
     id: 'image3d',
@@ -74,6 +114,10 @@ export const HOME_PATH = '/';
 
 const TOOL_ALIASES: Record<string, AppToolId> = {
   '/hirth': 'hirth',
+  '/timelapse': 'timelapse',
+  '/optimizer': 'optimizer',
+  '/leg': 'leg',
+  '/quadruped-leg': 'leg',
 };
 
 export function routeFromPath(path: string): AppRoute {

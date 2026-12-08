@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "name": "overhang_ledge",
+  "source": {
+    "original_name": "overhang_ledge.obj",
+    "sha256": "ec6e3d86b090224d69a9f48a3f486f18345fe95e58eed77954fe58551f3cf874",
+    "byte_length": 454,
+    "format": "obj",
+    "input_units": "millimetres"
+  },
+  "regions": [
+    {
+      "id": "original-model",
+      "bounds_mm": {
+        "min": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "max": [
+          30.0,
+          10.0,
+          40.0
+        ]
+      },
+      "mode": "fully_locked",
+      "boundary_tolerance_mm": 0.05,
+      "protected_features": []
+    }
+  ]
+}

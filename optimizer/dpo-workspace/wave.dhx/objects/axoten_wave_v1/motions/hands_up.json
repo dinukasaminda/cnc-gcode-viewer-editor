@@ -1,0 +1,31 @@
+{
+  "$schema": "../../../schemas/motion.schema.json",
+  "format": "dhx",
+  "version": 1,
+  "kind": "motion",
+  "description": "Keyframe motion: joint angles ease between keyframes",
+  "name": "hands_up",
+  "keyframes": [
+    {
+      "angles_deg": {
+        "left_wrist": 0.0,
+        "right_wrist": 0.0
+      },
+      "time_s": 0.0
+    },
+    {
+      "angles_deg": {
+        "left_wrist": 55.0,
+        "right_wrist": 55.0
+      },
+      "time_s": 0.6
+    },
+    {
+      "angles_deg": {
+        "left_wrist": 0.0,
+        "right_wrist": 0.0
+      },
+      "time_s": 1.2
+    }
+  ]
+}

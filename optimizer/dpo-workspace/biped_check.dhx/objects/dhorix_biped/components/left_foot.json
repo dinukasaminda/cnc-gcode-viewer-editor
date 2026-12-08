@@ -1,0 +1,76 @@
+{
+  "$schema": "../../../schemas/component.schema.json",
+  "format": "dhx",
+  "version": 1,
+  "kind": "component",
+  "description": "Left foot: triangular sole with clipped corners and chamfered edges, outlined by an inset tread pad; rests on the ground",
+  "name": "left_foot",
+  "foot": true,
+  "mass_kg": 0.03,
+  "parts": [
+    {
+      "name": "sole",
+      "material": "accent_teal",
+      "origin_mm": [0, 0, -12],
+      "rotation_deg": [0, 0, 0],
+      "geometry": {
+        "type": "procedural",
+        "base": {
+          "shape": "polygon",
+          "points_mm": [
+            [33.43, -2.41],
+            [33.43, 2.41],
+            [-13.43, 19.59],
+            [-20.0, 15.0],
+            [-20.0, -15.0],
+            [-13.43, -19.59]
+          ]
+        },
+        "steps": [
+          {
+            "op": "extrude",
+            "length_mm": 8,
+            "scale": 0.94
+          }
+        ]
+      }
+    },
+    {
+      "name": "tread_pad",
+      "material": "visor_black",
+      "origin_mm": [0, 0, -4.5],
+      "rotation_deg": [0, 0, 0],
+      "geometry": {
+        "type": "procedural",
+        "base": {
+          "shape": "polygon",
+          "points_mm": [
+            [29.43, 0.38],
+            [29.43, -0.38],
+            [-12.85, 15.12],
+            [-16.0, 12.92],
+            [-16.0, -12.92],
+            [-12.85, -15.12]
+          ]
+        },
+        "steps": [
+          {
+            "op": "extrude",
+            "length_mm": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "ankle_cap",
+      "material": "shell_white",
+      "origin_mm": [0, 0, -2],
+      "rotation_deg": [0, 0, 0],
+      "geometry": {
+        "type": "cylinder",
+        "diameter_mm": 22,
+        "length_mm": 4
+      }
+    }
+  ]
+}

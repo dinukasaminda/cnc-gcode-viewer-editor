@@ -1,0 +1,58 @@
+{
+  "$schema": "../../../schemas/motion.schema.json",
+  "format": "dhx",
+  "version": 1,
+  "kind": "motion",
+  "description": "Keyframe motion: joint angles ease between keyframes",
+  "name": "tail_wag",
+  "keyframes": [
+    {
+      "angles_deg": {
+        "tail_yaw": 0.0
+      },
+      "time_s": 0.0
+    },
+    {
+      "angles_deg": {
+        "tail_yaw": 25.0
+      },
+      "time_s": 0.225
+    },
+    {
+      "angles_deg": {
+        "tail_yaw": -25.0
+      },
+      "time_s": 0.475
+    },
+    {
+      "angles_deg": {
+        "tail_yaw": 25.0
+      },
+      "time_s": 0.725
+    },
+    {
+      "angles_deg": {
+        "tail_yaw": -25.0
+      },
+      "time_s": 0.975
+    },
+    {
+      "angles_deg": {
+        "tail_yaw": 25.0
+      },
+      "time_s": 1.225
+    },
+    {
+      "angles_deg": {
+        "tail_yaw": -25.0
+      },
+      "time_s": 1.475
+    },
+    {
+      "angles_deg": {
+        "tail_yaw": 0.0
+      },
+      "time_s": 1.85
+    }
+  ]
+}

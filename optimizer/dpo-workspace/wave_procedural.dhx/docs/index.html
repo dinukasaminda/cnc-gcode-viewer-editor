@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dhorix robot projects (.dhx)</title>
+<style>
+  :root { --bg: #ffffff; --fg: #1d2430; --muted: #5b6575; --code: #f3f5f8; --accent: #1c6c66; --line: #dde2ea; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #11161e; --fg: #e4e8ee; --muted: #9aa5b5; --code: #1b222c; --accent: #5cc4b8; --line: #2a3240; }
+  }
+  body { background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, sans-serif; margin: 0; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1, h2, h3 { line-height: 1.25; } h2 { margin-top: 2em; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  code, pre { background: var(--code); border-radius: 4px; font: 14px/1.45 ui-monospace, monospace; }
+  code { padding: 1px 4px; } pre { padding: 12px; overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; } th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .muted { color: var(--muted); } a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+<h1>Dhorix robot projects (<code>.dhx</code>)</h1>
+<p class="muted">For people and AI assistants editing a robot as text. Format version 1.</p>
+
+<p>A robot project is a folder of small JSON files. Every component, joint, material,
+servo rig, motion and PID setting is its own file, so you can read, diff, edit and
+regenerate the robot with any text editor, without Blender or another CAD tool.
+Dhorix rebuilds the geometry from these files and simulates it.</p>
+
+<h2>Folder layout</h2>
+<pre>wave.dhx/
+  project.json                       kind "project": name, units, objects
+  objects/axoten_wave_v1/
+    object.json                      kind "object": lists every file below
+    components/body.json             kind "component": parts and their geometry
+    components/left_arm.json
+    joints/left_shoulder.json        kind "joint": pivot, axis, limits, ring
+    rig.json                         kind "rig": the servo on each joint
+    motions/wave_hello.json          kind "motion": keyframes
+    pid/left_wrist.json              kind "pid": gains and a step test
+  materials/pla_ece8e2.json          kind "material": colour, finish, density
+  schemas/&lt;kind&gt;.schema.json        JSON Schemas for editors and validators
+  docs/index.html                    this guide
+  scripts/                           your own scripts (stored, never run)</pre>
+<p>Paths inside files are relative to the project folder and may not contain <code>..</code>.</p>
+
+<h2>Every file starts the same way</h2>
+<pre>{
+  "$schema": "../../../schemas/component.schema.json",
+  "format": "dhx",
+  "version": 1,
+  "kind": "component",
+  "description": "What this file is used for",
+  ...
+}</pre>
+<table>
+<tr><th>Field</th><th>Meaning</th></tr>
+<tr><td><code>format</code></td><td>Always <code>"dhx"</code>.</td></tr>
+<tr><td><code>version</code></td><td>Layout version of this kind of file. Readers accept 1 up to their own version.</td></tr>
+<tr><td><code>kind</code></td><td>What the file is: <code>project</code>, <code>object</code>, <code>component</code>, <code>joint</code>, <code>material</code>, <code>rig</code>, <code>motion</code> or <code>pid</code>. Dhorix checks it matches where the file is listed.</td></tr>
+<tr><td><code>description</code></td><td>Free text: the file's purpose.</td></tr>
+<tr><td><code>$schema</code></td><td>Optional link to the schema, so editors validate and complete fields.</td></tr>
+</table>
+<p>Units: lengths in millimetres, angles in degrees, masses in kilograms. Frames: X forward,
+Y to the robot's left, Z up. Unknown fields are rejected so typos are caught.</p>
+
+<h2>Origins and frames</h2>
+<ul>
+<li><b>Object origin</b> (<code>object.json</code> <code>origin_mm</code>): where the robot sits in the project.</li>
+<li><b>Component origin</b>: the pivot of the joint that moves the component (the object origin for the root component). A component's frame has no rotation at zero joint angle.</li>
+<li><b>Part origin</b> (<code>origin_mm</code>, <code>rotation_deg</code>): where a part sits in its component; rotation is about X, then Y, then Z.</li>
+<li><b>Joint pivot</b> (<code>pivot_mm</code>): in the parent component's frame. Moving a pivot moves the child's frame: to keep a part where it is, shift its part origins back by the same amount (the Robot lab's pivot editor does this for you).</li>
+</ul>
+
+<h2>Components and parts</h2>
+<pre>{
+  "format": "dhx", "version": 1, "kind": "component",
+  "name": "left_hand",
+  "foot": false,
+  "mass_kg": 0.01,
+  "parts": [
+    { "name": "mitten", "material": "pla_ece8e2",
+      "origin_mm": [1.5, 9.8, 5.2], "rotation_deg": [0, 0, 0],
+      "geometry": { "type": "box", "size_mm": [17.6, 24.9, 23.5] } }
+  ]
+}</pre>
+<p>One file per component; a component holds any number of parts. Leave out <code>mass_kg</code>
+to compute it from closed parts' volume × material density × fill fraction.</p>
+
+<h3>Geometry types</h3>
+<table>
+<tr><th>type</th><th>Fields</th><th>Notes</th></tr>
+<tr><td><code>mesh</code></td><td><code>vertices_mm</code>, <code>triangles</code></td><td>Low-poly triangles, indices from 0, counter-clockwise seen from outside. Closed meshes have a volume.</td></tr>
+<tr><td><code>box</code></td><td><code>size_mm</code></td><td>Centred on the part origin.</td></tr>
+<tr><td><code>cylinder</code></td><td><code>diameter_mm</code>, <code>length_mm</code></td><td>Axis along Z, centred.</td></tr>
+<tr><td><code>sphere</code></td><td><code>diameter_mm</code></td><td>Centred.</td></tr>
+<tr><td><code>extrude</code></td><td><code>profile_mm</code> [[x,y],…], <code>length_mm</code></td><td>A simple polygon extruded along +Z from z = 0.</td></tr>
+<tr><td><code>revolve</code></td><td><code>profile_mm</code> [[radius,z],…], <code>segments</code></td><td>Curved parts: the profile is turned about Z (8–512 segments). Points on the axis (radius 0) close the shape.</td></tr>
+</table>
+
+<h2>Joints</h2>
+<pre>{
+  "format": "dhx", "version": 1, "kind": "joint",
+  "name": "left_wrist", "parent": "left_arm", "child": "left_hand",
+  "motion": "hinge",
+  "pivot_mm": [3.4, 23.1, 6.2], "axis": [1, 0, 0], "limits_deg": [-60, 60],
+  "ring": { "centre_mm": [18.7, 47.3, 64.2], "normal": [-0.03, 0.95, 0.31], "radius_mm": 7.0 }
+}</pre>
+<p><code>motion</code> is <code>turn</code> (the part turns about its contact ring's axis and stays
+seated, like a shoulder) or <code>hinge</code> (it bends across the ring, like a wrist).
+<code>ring</code> records where the parts meet; the Robot lab's <b>Check joints</b> verifies it.</p>
+
+<h2>Materials, rig, motions and PID</h2>
+<ul>
+<li><b>Material</b>: <code>color_rgb</code>, <code>finish</code> (<code>gloss</code>, <code>satin</code>, <code>matte</code>), <code>density_g_cm3</code>, <code>fill_fraction</code>, optional <code>texture</code> image.</li>
+<li><b>Rig</b>: one servo per joint with <code>torque_nm</code> and <code>speed_dps</code>; joints without a servo use 0.21 N·m and 600 °/s and are reported.</li>
+<li><b>Motion</b>: <code>keyframes</code> of <code>time_s</code> and <code>angles_deg</code> by joint name; angles ease between keyframes, and joints a keyframe omits keep their angle.</li>
+<li><b>PID</b>: <code>kp</code>, <code>ki</code>, <code>kd</code> (N·m per radian, per radian-second, per radian per second) and the step test (<code>start_deg</code>, <code>target_deg</code>, <code>duration_s</code>).</li>
+</ul>
+<p>Motions and PID settings are data that Dhorix plays and simulates. Scripts in
+<code>scripts/</code> are kept with the project but never run by Dhorix.</p>
+
+<h2>Workflow</h2>
+<ol>
+<li>Export a robot as a project: Robot lab → Parts → <b>Export .dhx project</b>, or the MCP tool <code>dpo_robot_export_dhx</code>.</li>
+<li>Edit any file: change a mass, move a part origin, add a <code>revolve</code> part, tune a PID gain.</li>
+<li>Open the folder in the Robot lab (Robot folder → <b>Open folder</b>). With <b>Auto</b> on it reloads by itself about a second after you save a file, keeping the pose; <b>Reload</b> does it by hand. Any MCP robot tool also accepts the folder.</li>
+<li>Dhorix validates every file and reports the file and field that is wrong.</li>
+</ol>
+
+<h2>Limits</h2>
+<ul>
+<li>One object per project (for now); up to 512 files of 32 MiB each.</li>
+<li>Results are quasi-static simulations: no dynamics, friction or servo compliance.</li>
+<li>Exported meshes are rounded to 0.001 mm.</li>
+</ul>
+</main>
+</body>
+</html>

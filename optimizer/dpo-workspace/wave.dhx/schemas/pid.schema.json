@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "PID gains for one joint and its tuning step.",
+  "$id": "dhx:pid/1",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "description": "Path to this schema, for editors.",
+      "type": "string"
+    },
+    "format": {
+      "description": "Always \"dhx\".",
+      "const": "dhx"
+    },
+    "version": {
+      "description": "Version of this file kind's layout.",
+      "maximum": 1,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "kind": {
+      "description": "PID gains for one joint and its tuning step.",
+      "const": "pid"
+    },
+    "description": {
+      "description": "What this file is used for.",
+      "type": "string"
+    },
+    "duration_s": {
+      "type": "number"
+    },
+    "joint": {
+      "type": "string"
+    },
+    "kd": {
+      "type": "number"
+    },
+    "ki": {
+      "type": "number"
+    },
+    "kp": {
+      "type": "number"
+    },
+    "max_overshoot_pct": {
+      "type": "number"
+    },
+    "start_deg": {
+      "type": "number"
+    },
+    "target_deg": {
+      "type": "number"
+    }
+  },
+  "required": ["format", "version", "kind", "joint", "kp", "ki", "kd", "start_deg", "target_deg", "duration_s"],
+  "title": "Dhorix PID",
+  "type": "object"
+}

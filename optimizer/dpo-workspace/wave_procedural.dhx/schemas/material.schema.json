@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Appearance and density of a material.",
+  "$id": "dhx:material/1",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "description": "Path to this schema, for editors.",
+      "type": "string"
+    },
+    "format": {
+      "description": "Always \"dhx\".",
+      "const": "dhx"
+    },
+    "version": {
+      "description": "Version of this file kind's layout.",
+      "maximum": 1,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "kind": {
+      "description": "Appearance and density of a material.",
+      "const": "material"
+    },
+    "description": {
+      "description": "What this file is used for.",
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "color_rgb": {
+      "items": {
+        "maximum": 255,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "maxItems": 3,
+      "minItems": 3,
+      "type": "array"
+    },
+    "density_g_cm3": {
+      "type": "number"
+    },
+    "fill_fraction": {
+      "maximum": 1,
+      "minimum": 0,
+      "type": "number"
+    },
+    "finish": {
+      "enum": ["gloss", "satin", "matte"]
+    },
+    "texture": {
+      "description": "Image file relative to the project.",
+      "type": "string"
+    }
+  },
+  "required": ["format", "version", "kind", "name", "color_rgb", "finish", "density_g_cm3"],
+  "title": "Dhorix material",
+  "type": "object"
+}

@@ -1,0 +1,43 @@
+{
+  "$schema": "../../../schemas/component.schema.json",
+  "format": "dhx",
+  "version": 1,
+  "kind": "component",
+  "description": "Torso (root): controller, battery and hip/shoulder servos; origin between the hips",
+  "name": "torso",
+  "foot": false,
+  "mass_kg": 0.26,
+  "parts": [
+    {
+      "name": "chest",
+      "material": "shell_white",
+      "origin_mm": [0, 0, 0],
+      "rotation_deg": [0, 0, 0],
+      "geometry": {
+        "type": "procedural",
+        "base": {
+          "shape": "rectangle",
+          "size_mm": [56, 78]
+        },
+        "steps": [
+          {
+            "op": "extrude",
+            "length_mm": 72,
+            "scale": 0.88
+          }
+        ]
+      }
+    },
+    {
+      "name": "neck",
+      "material": "accent_teal",
+      "origin_mm": [0, 0, 77],
+      "rotation_deg": [0, 0, 0],
+      "geometry": {
+        "type": "cylinder",
+        "diameter_mm": 26,
+        "length_mm": 10
+      }
+    }
+  ]
+}

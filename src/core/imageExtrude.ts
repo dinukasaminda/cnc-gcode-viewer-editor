@@ -30,7 +30,14 @@ export interface ExtrudeSettings {
   smoothEdges?: boolean;
   /** Outline cleanup tuning for smooth edges (defaults when omitted). */
   outline?: Partial<OutlineOptions>;
+  /**
+   * Join every part into one body up to the lowest part height; only the
+   * part of a taller region above that rises as its own piece.
+   */
+  sharedBody?: boolean;
 }
+
+export const BODY_PART_ID = 'body';
 
 export interface ExtrudedPart {
   id: string;
@@ -322,33 +329,94 @@ function fitPartsToModelWidth(parts: ExtrudedPart[], widthMm: number) {
   }
 }
 
-export function extrudeOneRegion(
-  r: ImageRegion,
+/** Smooth outline extrusion, falling back to pixel blocks. `mask` is packed to `box`. */
+function extrudePacked(
+  mask: Uint8Array,
+  box: { minX: number; minY: number; maxX: number; maxY: number },
   width: number,
   height: number,
   settings: ExtrudeSettings,
-  pixelMm: number
-): ExtrudedPart | null {
-  if (!r.enabled || r.heightMm <= 0) return null;
-  const z0 = settings.baseEnabled && settings.baseHeightMm > 0 ? settings.baseHeightMm : 0;
+  pixelMm: number,
+  depthMm: number,
+  z0: number
+): THREE.BufferGeometry | null {
   let geo: THREE.BufferGeometry | null = null;
   if (settings.smoothEdges !== false) {
     try {
-      geo = extrudeMaskSmooth(r.mask, width, height, r, pixelMm, r.heightMm, z0, settings.outline);
+      geo = extrudeMaskSmooth(mask, width, height, box, pixelMm, depthMm, z0, settings.outline);
     } catch {
       geo = null;
     }
   }
   if (!geo) {
-    const area = (r.maxX - r.minX + 1) * (r.maxY - r.minY + 1);
+    const area = (box.maxX - box.minX + 1) * (box.maxY - box.minY + 1);
     if (area <= 400_000) {
-      geo = extrudeMaskToGeometry(r.mask, width, height, pixelMm, r.heightMm, z0, r);
+      geo = extrudeMaskToGeometry(mask, width, height, pixelMm, depthMm, z0, box);
     }
   }
   if (!geo || triangleCountOf(geo) < 1) {
     geo?.dispose();
     return null;
   }
+  return geo;
+}
+
+/** Height of the joined body: the lowest enabled part (0 = no body). */
+export function sharedBodyHeightMm(seg: SegmentedImage): number {
+  let min = Infinity;
+  for (const r of seg.regions) {
+    if (r.enabled && r.heightMm > 0) min = Math.min(min, r.heightMm);
+  }
+  return Number.isFinite(min) ? min : 0;
+}
+
+/** One solid under every enabled part, up to `bodyMm` — no seams between parts. */
+function makeBodyPart(seg: SegmentedImage, settings: ExtrudeSettings, pixelMm: number, bodyMm: number): ExtrudedPart | null {
+  const box = foregroundPixelBox(seg);
+  if (!box || bodyMm <= 0) return null;
+  const mw = box.widthPx;
+  const mask = new Uint8Array(mw * box.heightPx);
+  let largest: ImageRegion | null = null;
+  for (const r of seg.regions) {
+    if (!r.enabled || r.heightMm <= 0) continue;
+    if (!largest || r.pixelCount > largest.pixelCount) largest = r;
+    const rw = r.maxX - r.minX + 1;
+    for (let y = r.minY; y <= r.maxY; y++) {
+      const src = (y - r.minY) * rw;
+      const dst = (y - box.minY) * mw - box.minX;
+      for (let x = r.minX; x <= r.maxX; x++) if (r.mask[src + x - r.minX]) mask[dst + x] = 1;
+    }
+  }
+  const z0 = settings.baseEnabled && settings.baseHeightMm > 0 ? settings.baseHeightMm : 0;
+  const geo = extrudePacked(mask, box, seg.width, seg.height, settings, pixelMm, bodyMm, z0);
+  if (!geo) return null;
+  const printHex = largest?.printHex || '#000000';
+  return {
+    id: BODY_PART_ID,
+    name: 'Body',
+    hex: printHex,
+    color: hexToNumber(printHex),
+    heightMm: bodyMm,
+    geometry: geo,
+    triangleCount: triangleCountOf(geo),
+  };
+}
+
+export function extrudeOneRegion(
+  r: ImageRegion,
+  width: number,
+  height: number,
+  settings: ExtrudeSettings,
+  pixelMm: number,
+  /** Joined body height below this part; only the rest is extruded. */
+  bodyMm = 0
+): ExtrudedPart | null {
+  if (!r.enabled || r.heightMm <= 0) return null;
+  const rise = r.heightMm - bodyMm;
+  if (rise <= 1e-6) return null;
+  const z0 = (settings.baseEnabled && settings.baseHeightMm > 0 ? settings.baseHeightMm : 0) + bodyMm;
+  const geo = extrudePacked(r.mask, r, width, height, settings, pixelMm, rise, z0);
+  if (!geo) return null;
   const printHex = r.printHex || '#000000';
   return {
     id: r.id,
@@ -374,8 +442,14 @@ export function buildExtrudedParts(
     parts.push(makeBasePart(width, height, pixelMm, settings.baseHeightMm, body));
   }
 
+  const bodyMm = settings.sharedBody ? sharedBodyHeightMm(segmented) : 0;
+  if (bodyMm > 0) {
+    const bodyPart = makeBodyPart(segmented, settings, pixelMm, bodyMm);
+    if (bodyPart) parts.push(bodyPart);
+  }
+
   for (const r of regions) {
-    const part = extrudeOneRegion(r, width, height, settings, pixelMm);
+    const part = extrudeOneRegion(r, width, height, settings, pixelMm, bodyMm);
     if (part) parts.push(part);
   }
 
@@ -393,6 +467,11 @@ export function syncExtrudedParts(
   removedIds: string[],
   changedIds: string[]
 ): ExtrudedPart[] {
+  // The joined body depends on every part — rebuild it all.
+  if (settings.sharedBody) {
+    disposeExtruded(prev);
+    return buildExtrudedParts(segmented, settings);
+  }
   const drop = new Set([...removedIds, ...changedIds]);
   const keepBase = settings.baseEnabled && settings.baseHeightMm > 0;
   const alive = new Set(segmented.regions.filter((r) => r.enabled && r.heightMm > 0).map((r) => r.id));

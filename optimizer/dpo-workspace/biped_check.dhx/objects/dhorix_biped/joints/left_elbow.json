@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schemas/joint.schema.json",
+  "format": "dhx",
+  "version": 1,
+  "kind": "joint",
+  "description": "Forearm bends forward (positive)",
+  "name": "left_elbow",
+  "parent": "left_upper_arm",
+  "child": "left_forearm",
+  "motion": "hinge",
+  "pivot_mm": [0, 0, -44],
+  "axis": [0, -1, 0],
+  "limits_deg": [0, 130]
+}

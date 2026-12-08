@@ -1,0 +1,220 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "A rigid component and its parts; its frame's origin is its joint's pivot.",
+  "$id": "dhx:component/1",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "description": "Path to this schema, for editors.",
+      "type": "string"
+    },
+    "format": {
+      "description": "Always \"dhx\".",
+      "const": "dhx"
+    },
+    "version": {
+      "description": "Version of this file kind's layout.",
+      "maximum": 1,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "kind": {
+      "description": "A rigid component and its parts; its frame's origin is its joint's pivot.",
+      "const": "component"
+    },
+    "description": {
+      "description": "What this file is used for.",
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "foot": {
+      "description": "Rests on the ground.",
+      "type": "boolean"
+    },
+    "mass_kg": {
+      "description": "Weighed mass; else from parts and materials.",
+      "type": "number"
+    },
+    "parts": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "geometry": {
+            "description": "Part geometry in the part frame (mm).",
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "triangles": {
+                    "description": "Vertex indices from 0, counter-clockwise seen from outside.",
+                    "items": {
+                      "items": {
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "maxItems": 3,
+                      "minItems": 3,
+                      "type": "array"
+                    },
+                    "type": "array"
+                  },
+                  "type": {
+                    "const": "mesh"
+                  },
+                  "vertices_mm": {
+                    "items": {
+                      "description": "x, y, z",
+                      "items": {
+                        "type": "number"
+                      },
+                      "maxItems": 3,
+                      "minItems": 3,
+                      "type": "array"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": ["type", "vertices_mm", "triangles"],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "size_mm": {
+                    "description": "x, y, z; centred",
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 3,
+                    "minItems": 3,
+                    "type": "array"
+                  },
+                  "type": {
+                    "const": "box"
+                  }
+                },
+                "required": ["type", "size_mm"],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "diameter_mm": {
+                    "type": "number"
+                  },
+                  "length_mm": {
+                    "description": "Along Z, centred.",
+                    "type": "number"
+                  },
+                  "type": {
+                    "const": "cylinder"
+                  }
+                },
+                "required": ["type", "diameter_mm", "length_mm"],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "diameter_mm": {
+                    "type": "number"
+                  },
+                  "type": {
+                    "const": "sphere"
+                  }
+                },
+                "required": ["type", "diameter_mm"],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "length_mm": {
+                    "description": "Along +Z from z = 0.",
+                    "type": "number"
+                  },
+                  "profile_mm": {
+                    "description": "Closed polygon in XY",
+                    "items": {
+                      "items": {
+                        "type": "number"
+                      },
+                      "maxItems": 2,
+                      "minItems": 2,
+                      "type": "array"
+                    },
+                    "type": "array"
+                  },
+                  "type": {
+                    "const": "extrude"
+                  }
+                },
+                "required": ["type", "profile_mm", "length_mm"],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "profile_mm": {
+                    "description": "(radius, z) points turned about Z",
+                    "items": {
+                      "items": {
+                        "type": "number"
+                      },
+                      "maxItems": 2,
+                      "minItems": 2,
+                      "type": "array"
+                    },
+                    "type": "array"
+                  },
+                  "segments": {
+                    "maximum": 512,
+                    "minimum": 8,
+                    "type": "integer"
+                  },
+                  "type": {
+                    "const": "revolve"
+                  }
+                },
+                "required": ["type", "profile_mm"],
+                "type": "object"
+              }
+            ]
+          },
+          "material": {
+            "type": "string"
+          },
+          "origin_mm": {
+            "description": "Part origin in the component frame.",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          },
+          "rotation_deg": {
+            "description": "About X, then Y, then Z, before the origin.",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          }
+        },
+        "required": ["name", "material", "geometry"],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": ["format", "version", "kind", "name", "parts"],
+  "title": "Dhorix component",
+  "type": "object"
+}

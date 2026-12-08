@@ -1,0 +1,16 @@
+{
+  "$schema": "../../schemas/object.schema.json",
+  "format": "dhx",
+  "version": 1,
+  "kind": "object",
+  "description": "Dhorix biped: two legs (hip, knee, ankle), two arms with hands and a big head",
+  "name": "Dhorix Biped",
+  "origin_mm": [0, 0, 0],
+  "root": "torso",
+  "components": ["objects/dhorix_biped/components/torso.json", "objects/dhorix_biped/components/head.json", "objects/dhorix_biped/components/left_upper_arm.json", "objects/dhorix_biped/components/left_forearm.json", "objects/dhorix_biped/components/left_thigh.json", "objects/dhorix_biped/components/left_shin.json", "objects/dhorix_biped/components/left_foot.json", "objects/dhorix_biped/components/right_upper_arm.json", "objects/dhorix_biped/components/right_forearm.json", "objects/dhorix_biped/components/right_thigh.json", "objects/dhorix_biped/components/right_shin.json", "objects/dhorix_biped/components/right_foot.json"],
+  "joints": ["objects/dhorix_biped/joints/head_yaw.json", "objects/dhorix_biped/joints/left_shoulder.json", "objects/dhorix_biped/joints/left_elbow.json", "objects/dhorix_biped/joints/left_hip.json", "objects/dhorix_biped/joints/left_knee.json", "objects/dhorix_biped/joints/left_ankle.json", "objects/dhorix_biped/joints/right_shoulder.json", "objects/dhorix_biped/joints/right_elbow.json", "objects/dhorix_biped/joints/right_hip.json", "objects/dhorix_biped/joints/right_knee.json", "objects/dhorix_biped/joints/right_ankle.json"],
+  "materials": ["materials/shell_white.json", "materials/accent_teal.json", "materials/visor_black.json"],
+  "rig": "objects/dhorix_biped/rig.json",
+  "motions": ["objects/dhorix_biped/motions/wave_hello.json", "objects/dhorix_biped/motions/look_around.json", "objects/dhorix_biped/motions/arms_swing.json", "objects/dhorix_biped/motions/squat.json"],
+  "pid": ["objects/dhorix_biped/pid/head_yaw.json", "objects/dhorix_biped/pid/left_shoulder.json", "objects/dhorix_biped/pid/left_elbow.json", "objects/dhorix_biped/pid/left_hip.json", "objects/dhorix_biped/pid/left_knee.json", "objects/dhorix_biped/pid/left_ankle.json", "objects/dhorix_biped/pid/right_shoulder.json", "objects/dhorix_biped/pid/right_elbow.json", "objects/dhorix_biped/pid/right_hip.json", "objects/dhorix_biped/pid/right_knee.json", "objects/dhorix_biped/pid/right_ankle.json"]
+}

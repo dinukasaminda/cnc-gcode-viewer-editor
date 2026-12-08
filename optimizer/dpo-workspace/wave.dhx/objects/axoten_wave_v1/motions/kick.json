@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../schemas/motion.schema.json",
+  "format": "dhx",
+  "version": 1,
+  "kind": "motion",
+  "description": "Keyframe motion: joint angles ease between keyframes",
+  "name": "kick",
+  "keyframes": [
+    {
+      "angles_deg": {
+        "left_hip": 0.0,
+        "right_hip": 0.0
+      },
+      "time_s": 0.0
+    },
+    {
+      "angles_deg": {
+        "left_hip": 40.0,
+        "right_hip": 0.0
+      },
+      "time_s": 0.4
+    },
+    {
+      "angles_deg": {
+        "left_hip": 0.0,
+        "right_hip": 40.0
+      },
+      "time_s": 0.8
+    },
+    {
+      "angles_deg": {
+        "left_hip": 0.0,
+        "right_hip": 0.0
+      },
+      "time_s": 1.2
+    }
+  ]
+}

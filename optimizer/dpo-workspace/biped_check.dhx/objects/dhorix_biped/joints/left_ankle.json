@@ -1,0 +1,14 @@
+{
+  "$schema": "../../../schemas/joint.schema.json",
+  "format": "dhx",
+  "version": 1,
+  "kind": "joint",
+  "description": "Ankle pitch; positive lifts the toe (keep feet flat: ankle = knee - hip)",
+  "name": "left_ankle",
+  "parent": "left_shin",
+  "child": "left_foot",
+  "motion": "hinge",
+  "pivot_mm": [0, 0, -38],
+  "axis": [0, -1, 0],
+  "limits_deg": [-40, 60]
+}

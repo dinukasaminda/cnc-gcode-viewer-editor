@@ -1,0 +1,1370 @@
+{
+  "search": {
+    "schema_version": 1,
+    "algorithm_version": "axis-orientation-v1",
+    "application_version": "0.1.0",
+    "run_id": "bc3eec6fff11480dd582fae60538275b69cda1a09fc4fc5f2518c2983d2a1b2c",
+    "input_project": {
+      "schema_version": 1,
+      "name": "overhang_ledge",
+      "source": {
+        "original_name": "overhang_ledge.obj",
+        "sha256": "ec6e3d86b090224d69a9f48a3f486f18345fe95e58eed77954fe58551f3cf874",
+        "byte_length": 454,
+        "format": "obj",
+        "input_units": "millimetres"
+      },
+      "regions": [
+        {
+          "id": "original-model",
+          "bounds_mm": {
+            "min": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "max": [
+              30.0,
+              10.0,
+              40.0
+            ]
+          },
+          "mode": "fully_locked",
+          "boundary_tolerance_mm": 0.05,
+          "protected_features": []
+        }
+      ]
+    },
+    "project_sha256": "92ad14fa4a4f63a41f84034caecb96916a043d26beebd825d543ed0b42ff4e26",
+    "source_geometry_sha256": "81c1b422a23930ecb7cc3944c47165893376d94838a209694c6e5bf55317487d",
+    "options": {
+      "build_envelope_mm": [
+        180.0,
+        180.0,
+        180.0
+      ],
+      "max_candidates": 24,
+      "seed": 42,
+      "overhang_angle_from_vertical_deg": 45.0,
+      "allow_reorientation": true
+    },
+    "outcome": "proxy_tradeoffs_found",
+    "candidates": [
+      {
+        "id": "candidate-13697d179cd5a0c728f8",
+        "baseline": true,
+        "placement": {
+          "rotation": {
+            "matrix": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          },
+          "translation_mm": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "dimensions_mm": [
+          30.0,
+          10.0,
+          40.0
+        ],
+        "proxy_metrics": {
+          "overhang_area_proxy_mm2": 200.0,
+          "build_height_mm": 40.0,
+          "bed_contact_area_mm2": 100.0
+        },
+        "geometry_sha256": "81c1b422a23930ecb7cc3944c47165893376d94838a209694c6e5bf55317487d",
+        "max_edge_length_change_mm": 0.0,
+        "status": "screened",
+        "rejection_reasons": [],
+        "on_proxy_pareto_front": false,
+        "slicer_metrics": null,
+        "structural_results": null
+      },
+      {
+        "id": "candidate-e24b57bdc43a63435ff1",
+        "baseline": false,
+        "placement": {
+          "rotation": {
+            "matrix": [
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ]
+            ]
+          },
+          "translation_mm": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "dimensions_mm": [
+          40.0,
+          30.0,
+          10.0
+        ],
+        "proxy_metrics": {
+          "overhang_area_proxy_mm2": 0.0,
+          "build_height_mm": 10.0,
+          "bed_contact_area_mm2": 600.0
+        },
+        "geometry_sha256": "2beb339df67491585f4f4984a7143aa3b5ceeee91f10d566a98a2ea9e57ada50",
+        "max_edge_length_change_mm": 0.0,
+        "status": "screened",
+        "rejection_reasons": [],
+        "on_proxy_pareto_front": true,
+        "slicer_metrics": null,
+        "structural_results": null
+      },
+      {
+        "id": "candidate-b748457d7f94d62cc8ac",
+        "baseline": false,
+        "placement": {
+          "rotation": {
+            "matrix": [
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                -1,
+                0,
+                0
+              ]
+            ]
+          },
+          "translation_mm": [
+            0.0,
+            0.0,
+            30.0
+          ]
+        },
+        "dimensions_mm": [
+          40.0,
+          10.0,
+          30.0
+        ],
+        "proxy_metrics": {
+          "overhang_area_proxy_mm2": 300.0,
+          "build_height_mm": 30.0,
+          "bed_contact_area_mm2": 100.0
+        },
+        "geometry_sha256": "37359b95b7081caff7c479acb73e671cc76ccca53e42aa4d188f6406946c8547",
+        "max_edge_length_change_mm": 0.0,
+        "status": "screened",
+        "rejection_reasons": [],
+        "on_proxy_pareto_front": false,
+        "slicer_metrics": null,
+        "structural_results": null
+      },
+      {
+        "id": "candidate-4401d4f0fc3937798d02",
+        "baseline": false,
+        "placement": {
+          "rotation": {
+            "matrix": [
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          },
+          "translation_mm": [
+            0.0,
+            30.0,
+            0.0
+          ]
+        },
+        "dimensions_mm": [
+          10.0,
+          30.0,
+          40.0
+        ],
+        "proxy_metrics": {
+          "overhang_area_proxy_mm2": 200.0,
+          "build_height_mm": 40.0,
+          "bed_contact_area_mm2": 100.0
+        },
+        "geometry_sha256": "42362259107703d938324ca4ddffc27d167bbe930ca814dd035e872468ae1fb1",
+        "max_edge_length_change_mm": 0.0,
+        "status": "screened",
+        "rejection_reasons": [],
+        "on_proxy_pareto_front": false,
+        "slicer_metrics": null,
+        "structural_results": null
+      },
+      {
+        "id": "candidate-1de76441d64545953135",
+        "baseline": false,
+        "placement": {
+          "rotation": {
+            "matrix": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ]
+            ]
+          },
+          "translation_mm": [
+            40.0,
+            0.0,
+            0.0
+          ]
+        },
+        "dimensions_mm": [
+          40.0,
+          10.0,
+          30.0
+        ],
+        "proxy_metrics": {
+          "overhang_area_proxy_mm2": 0.0,
+          "build_height_mm": 30.0,
+          "bed_contact_area_mm2": 400.0
+        },
+        "geometry_sha256": "c2e0c376dc9df90ba41e1d65cc22c823271eeb4fd5452cf371cea3b0f5f31a57",
+        "max_edge_length_change_mm": 0.0,
+        "status": "screened",
+        "rejection_reasons": [],
+        "on_proxy_pareto_front": false,
+        "slicer_metrics": null,
+        "structural_results": null
+      },
+      {
+        "id": "candidate-157ea003d98af59db0a8",
+        "baseline": false,
+        "placement": {
+          "rotation": {
+            "matrix": [
+              [
+                0,
+                -1,
+                0
+              ],
+              [
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          },
+          "translation_mm": [
+            10.0,
+            30.0,
+            40.0
+          ]
+        },
+        "dimensions_mm": [
+          10.0,
+          30.0,
+          40.0
+        ],
+        "proxy_metrics": {
+          "overhang_area_proxy_mm2": 0.0,
+          "build_height_mm": 40.0,
+          "bed_contact_area_mm2": 300.0
+        },
+        "geometry_sha256": "6ff8c685c6e90b985ceae267a4176c5c65d02048aff75d2b656d1c4ec2b5c0f2",
+        "max_edge_length_change_mm": 0.0,
+        "status": "screened",
+        "rejection_reasons": [],
+        "on_proxy_pareto_front": false,
+        "slicer_metrics": null,
+        "structural_results": null
+      },
+      {
+        "id": "candidate-3fd469ff965e864dfab1",
+        "baseline": false,
+        "placement": {
+          "rotation": {
+            "matrix": [
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                -1,
+                0
+              ]
+            ]
+          },
+          "translation_mm": [
+            0.0,
+            30.0,
+            10.0
+          ]
+        },
+        "dimensions_mm": [
+          40.0,
+          30.0,
+          10.0
+        ],
+        "proxy_metrics": {
+          "overhang_area_proxy_mm2": 0.0,
+          "build_height_mm": 10.0,
+          "bed_contact_area_mm2": 600.0
+        },
+        "geometry_sha256": "a8b7071b7133f674242429421b9f6119cfd22a439f2acbcb9ff190306f757bd2",
+        "max_edge_length_change_mm": 0.0,
+        "status": "screened",
+        "rejection_reasons": [],
+        "on_proxy_pareto_front": true,
+        "slicer_metrics": null,
+        "structural_results": null
+      },
+      {
+        "id": "candidate-71d966bb387aab626017",
+        "baseline": false,
+        "placement": {
+          "rotation": {
+            "matrix": [
+              [
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                -1,
+                0
+              ]
+            ]
+          },
+          "translation_mm": [
+            30.0,
+            40.0,
+            10.0
+          ]
+        },
+        "dimensions_mm": [
+          30.0,
+          40.0,
+          10.0
+        ],
+        "proxy_metrics": {
+          "overhang_area_proxy_mm2": 0.0,
+          "build_height_mm": 10.0,
+          "bed_contact_area_mm2": 600.0
+        },
+        "geometry_sha256": "f3431bf868ca98586df319d36e4a4388d84018826d5bc2c3288ac5f5bae7b32e",
+        "max_edge_length_change_mm": 0.0,
+        "status": "screened",
+        "rejection_reasons": [],
+        "on_proxy_pareto_front": true,
+        "slicer_metrics": null,
+        "structural_results": null
+      },
+      {
+        "id": "candidate-72b6b18faa19ad853a42",
+        "baseline": false,
+        "placement": {
+          "rotation": {
+            "matrix": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                -1,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          },
+          "translation_mm": [
+            0.0,
+            10.0,
+            40.0
+          ]
+        },
+        "dimensions_mm": [
+          30.0,
+          10.0,
+          40.0
+        ],
+        "proxy_metrics": {
+          "overhang_area_proxy_mm2": 0.0,
+          "build_height_mm": 40.0,
+          "bed_contact_area_mm2": 300.0
+        },
+        "geometry_sha256": "c871a21eac87165b55b76964e7bfb0086cbac3f941c779508675bc10a1884106",
+        "max_edge_length_change_mm": 0.0,
+        "status": "screened",
+        "rejection_reasons": [],
+        "on_proxy_pareto_front": false,
+        "slicer_metrics": null,
+        "structural_results": null
+      },
+      {
+        "id": "candidate-9211e720dcf1b6242b40",
+        "baseline": false,
+        "placement": {
+          "rotation": {
+            "matrix": [
+              [
+                0,
+                -1,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                1,
+                0,
+                0
+              ]
+            ]
+          },
+          "translation_mm": [
+            10.0,
+            40.0,
+            0.0
+          ]
+        },
+        "dimensions_mm": [
+          10.0,
+          40.0,
+          30.0
+        ],
+        "proxy_metrics": {
+          "overhang_area_proxy_mm2": 0.0,
+          "build_height_mm": 30.0,
+          "bed_contact_area_mm2": 400.0
+        },
+        "geometry_sha256": "222b5a85747c7aa50112278907464e9eb05956afa6c77c4b80096edd65370e0c",
+        "max_edge_length_change_mm": 0.0,
+        "status": "screened",
+        "rejection_reasons": [],
+        "on_proxy_pareto_front": false,
+        "slicer_metrics": null,
+        "structural_results": null
+      },
+      {
+        "id": "candidate-bd2c82443e0e1e7c473f",
+        "baseline": false,
+        "placement": {
+          "rotation": {
+            "matrix": [
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                -1,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ]
+            ]
+          },
+          "translation_mm": [
+            0.0,
+            10.0,
+            0.0
+          ]
+        },
+        "dimensions_mm": [
+          40.0,
+          10.0,
+          30.0
+        ],
+        "proxy_metrics": {
+          "overhang_area_proxy_mm2": 0.0,
+          "build_height_mm": 30.0,
+          "bed_contact_area_mm2": 400.0
+        },
+        "geometry_sha256": "7c3d0e5b4a2e5d56633df373cc75ee3807fda5c0a764de873774bab19bde8529",
+        "max_edge_length_change_mm": 0.0,
+        "status": "screened",
+        "rejection_reasons": [],
+        "on_proxy_pareto_front": false,
+        "slicer_metrics": null,
+        "structural_results": null
+      },
+      {
+        "id": "candidate-81c0995d330690485765",
+        "baseline": false,
+        "placement": {
+          "rotation": {
+            "matrix": [
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                -1,
+                0,
+                0
+              ]
+            ]
+          },
+          "translation_mm": [
+            0.0,
+            40.0,
+            30.0
+          ]
+        },
+        "dimensions_mm": [
+          10.0,
+          40.0,
+          30.0
+        ],
+        "proxy_metrics": {
+          "overhang_area_proxy_mm2": 300.0,
+          "build_height_mm": 30.0,
+          "bed_contact_area_mm2": 100.0
+        },
+        "geometry_sha256": "dcf327ebb9738178c70c235b589b9c2497489a35a2f218d081c45fdef977eda1",
+        "max_edge_length_change_mm": 0.0,
+        "status": "screened",
+        "rejection_reasons": [],
+        "on_proxy_pareto_front": false,
+        "slicer_metrics": null,
+        "structural_results": null
+      },
+      {
+        "id": "candidate-d137143078d42a280ab3",
+        "baseline": false,
+        "placement": {
+          "rotation": {
+            "matrix": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                -1,
+                0
+              ]
+            ]
+          },
+          "translation_mm": [
+            40.0,
+            0.0,
+            10.0
+          ]
+        },
+        "dimensions_mm": [
+          40.0,
+          30.0,
+          10.0
+        ],
+        "proxy_metrics": {
+          "overhang_area_proxy_mm2": 0.0,
+          "build_height_mm": 10.0,
+          "bed_contact_area_mm2": 600.0
+        },
+        "geometry_sha256": "764344af23e55ec019fddde8cc38b46c12c08c761cefc96c001b5c33b8d58498",
+        "max_edge_length_change_mm": 0.0,
+        "status": "screened",
+        "rejection_reasons": [],
+        "on_proxy_pareto_front": true,
+        "slicer_metrics": null,
+        "structural_results": null
+      },
+      {
+        "id": "candidate-3d129464c3cccd1b3af8",
+        "baseline": false,
+        "placement": {
+          "rotation": {
+            "matrix": [
+              [
+                0,
+                -1,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          },
+          "translation_mm": [
+            10.0,
+            0.0,
+            0.0
+          ]
+        },
+        "dimensions_mm": [
+          10.0,
+          30.0,
+          40.0
+        ],
+        "proxy_metrics": {
+          "overhang_area_proxy_mm2": 200.0,
+          "build_height_mm": 40.0,
+          "bed_contact_area_mm2": 100.0
+        },
+        "geometry_sha256": "88a2a63a8f06bc55ecca1bda737f831a00bad0f4c194061f8e73cd7afd382b30",
+        "max_edge_length_change_mm": 0.0,
+        "status": "screened",
+        "rejection_reasons": [],
+        "on_proxy_pareto_front": false,
+        "slicer_metrics": null,
+        "structural_results": null
+      },
+      {
+        "id": "candidate-e670e215834d86b0f0c3",
+        "baseline": false,
+        "placement": {
+          "rotation": {
+            "matrix": [
+              [
+                0,
+                -1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                -1,
+                0,
+                0
+              ]
+            ]
+          },
+          "translation_mm": [
+            10.0,
+            0.0,
+            30.0
+          ]
+        },
+        "dimensions_mm": [
+          10.0,
+          40.0,
+          30.0
+        ],
+        "proxy_metrics": {
+          "overhang_area_proxy_mm2": 300.0,
+          "build_height_mm": 30.0,
+          "bed_contact_area_mm2": 100.0
+        },
+        "geometry_sha256": "9a4ee69ea0eef077e19e1fd44f8a0884a85797e71e9b88dd0c2479bc6b0002e0",
+        "max_edge_length_change_mm": 0.0,
+        "status": "screened",
+        "rejection_reasons": [],
+        "on_proxy_pareto_front": false,
+        "slicer_metrics": null,
+        "structural_results": null
+      },
+      {
+        "id": "candidate-645e406a57beabd281ea",
+        "baseline": false,
+        "placement": {
+          "rotation": {
+            "matrix": [
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          },
+          "translation_mm": [
+            0.0,
+            0.0,
+            40.0
+          ]
+        },
+        "dimensions_mm": [
+          10.0,
+          30.0,
+          40.0
+        ],
+        "proxy_metrics": {
+          "overhang_area_proxy_mm2": 0.0,
+          "build_height_mm": 40.0,
+          "bed_contact_area_mm2": 300.0
+        },
+        "geometry_sha256": "b745a87aed54ccc6a3b1525c56bf59eb58ce58fbf3970644247ea4cc2643f496",
+        "max_edge_length_change_mm": 0.0,
+        "status": "screened",
+        "rejection_reasons": [],
+        "on_proxy_pareto_front": false,
+        "slicer_metrics": null,
+        "structural_results": null
+      },
+      {
+        "id": "candidate-3e2e9fa0b2ca16639a6e",
+        "baseline": false,
+        "placement": {
+          "rotation": {
+            "matrix": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                -1,
+                0
+              ],
+              [
+                -1,
+                0,
+                0
+              ]
+            ]
+          },
+          "translation_mm": [
+            40.0,
+            10.0,
+            30.0
+          ]
+        },
+        "dimensions_mm": [
+          40.0,
+          10.0,
+          30.0
+        ],
+        "proxy_metrics": {
+          "overhang_area_proxy_mm2": 300.0,
+          "build_height_mm": 30.0,
+          "bed_contact_area_mm2": 100.0
+        },
+        "geometry_sha256": "27a73df2a2aabb8f6aecb0d4c2b729b74ef2b75904107383dce05db48aa0a4e1",
+        "max_edge_length_change_mm": 0.0,
+        "status": "screened",
+        "rejection_reasons": [],
+        "on_proxy_pareto_front": false,
+        "slicer_metrics": null,
+        "structural_results": null
+      },
+      {
+        "id": "candidate-99932f9400cbc6c1fe97",
+        "baseline": false,
+        "placement": {
+          "rotation": {
+            "matrix": [
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                1,
+                0,
+                0
+              ]
+            ]
+          },
+          "translation_mm": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "dimensions_mm": [
+          10.0,
+          40.0,
+          30.0
+        ],
+        "proxy_metrics": {
+          "overhang_area_proxy_mm2": 0.0,
+          "build_height_mm": 30.0,
+          "bed_contact_area_mm2": 400.0
+        },
+        "geometry_sha256": "380b1d7407122162fb8fac1ae28fe270f68b1f62b02c74551a026c99bea975a7",
+        "max_edge_length_change_mm": 0.0,
+        "status": "screened",
+        "rejection_reasons": [],
+        "on_proxy_pareto_front": false,
+        "slicer_metrics": null,
+        "structural_results": null
+      },
+      {
+        "id": "candidate-b759681d696cc3eff4e2",
+        "baseline": false,
+        "placement": {
+          "rotation": {
+            "matrix": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                -1,
+                0
+              ]
+            ]
+          },
+          "translation_mm": [
+            0.0,
+            0.0,
+            10.0
+          ]
+        },
+        "dimensions_mm": [
+          30.0,
+          40.0,
+          10.0
+        ],
+        "proxy_metrics": {
+          "overhang_area_proxy_mm2": 0.0,
+          "build_height_mm": 10.0,
+          "bed_contact_area_mm2": 600.0
+        },
+        "geometry_sha256": "a5f26844d5e792eb941040f4bfcab80dace49331824ba6dbb28f2dfefbcc1049",
+        "max_edge_length_change_mm": 0.0,
+        "status": "screened",
+        "rejection_reasons": [],
+        "on_proxy_pareto_front": true,
+        "slicer_metrics": null,
+        "structural_results": null
+      },
+      {
+        "id": "candidate-5ea3c1bb1ba50d85c8e0",
+        "baseline": false,
+        "placement": {
+          "rotation": {
+            "matrix": [
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ]
+            ]
+          },
+          "translation_mm": [
+            40.0,
+            30.0,
+            0.0
+          ]
+        },
+        "dimensions_mm": [
+          40.0,
+          30.0,
+          10.0
+        ],
+        "proxy_metrics": {
+          "overhang_area_proxy_mm2": 0.0,
+          "build_height_mm": 10.0,
+          "bed_contact_area_mm2": 600.0
+        },
+        "geometry_sha256": "565734b4202e62db24ecc03c18a3b99bd6d4fe1f75e8804502277d8624154daa",
+        "max_edge_length_change_mm": 0.0,
+        "status": "screened",
+        "rejection_reasons": [],
+        "on_proxy_pareto_front": true,
+        "slicer_metrics": null,
+        "structural_results": null
+      },
+      {
+        "id": "candidate-9bec5b310048769f00e3",
+        "baseline": false,
+        "placement": {
+          "rotation": {
+            "matrix": [
+              [
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ],
+              [
+                0,
+                1,
+                0
+              ]
+            ]
+          },
+          "translation_mm": [
+            30.0,
+            0.0,
+            0.0
+          ]
+        },
+        "dimensions_mm": [
+          30.0,
+          40.0,
+          10.0
+        ],
+        "proxy_metrics": {
+          "overhang_area_proxy_mm2": 0.0,
+          "build_height_mm": 10.0,
+          "bed_contact_area_mm2": 600.0
+        },
+        "geometry_sha256": "25c1536304767e2dd25eb17c257f49cd3b522c1285734f6b9d2a344934dbc3ac",
+        "max_edge_length_change_mm": 0.0,
+        "status": "screened",
+        "rejection_reasons": [],
+        "on_proxy_pareto_front": true,
+        "slicer_metrics": null,
+        "structural_results": null
+      },
+      {
+        "id": "candidate-f711950836a61d4f17f6",
+        "baseline": false,
+        "placement": {
+          "rotation": {
+            "matrix": [
+              [
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                -1,
+                0
+              ],
+              [
+                0,
+                0,
+                1
+              ]
+            ]
+          },
+          "translation_mm": [
+            30.0,
+            10.0,
+            0.0
+          ]
+        },
+        "dimensions_mm": [
+          30.0,
+          10.0,
+          40.0
+        ],
+        "proxy_metrics": {
+          "overhang_area_proxy_mm2": 200.0,
+          "build_height_mm": 40.0,
+          "bed_contact_area_mm2": 100.0
+        },
+        "geometry_sha256": "97ed010187387f177f48bf4b450188fbabbdba1d2d404e42351649d95ba0eb74",
+        "max_edge_length_change_mm": 0.0,
+        "status": "screened",
+        "rejection_reasons": [],
+        "on_proxy_pareto_front": false,
+        "slicer_metrics": null,
+        "structural_results": null
+      },
+      {
+        "id": "candidate-b13977c14889b584168d",
+        "baseline": false,
+        "placement": {
+          "rotation": {
+            "matrix": [
+              [
+                1,
+                0,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ],
+              [
+                0,
+                1,
+                0
+              ]
+            ]
+          },
+          "translation_mm": [
+            0.0,
+            40.0,
+            0.0
+          ]
+        },
+        "dimensions_mm": [
+          30.0,
+          40.0,
+          10.0
+        ],
+        "proxy_metrics": {
+          "overhang_area_proxy_mm2": 0.0,
+          "build_height_mm": 10.0,
+          "bed_contact_area_mm2": 600.0
+        },
+        "geometry_sha256": "5bff954003dcd66bbd7afd2c59af9427293a148b81e3c0f1febd6e8dfaf7c812",
+        "max_edge_length_change_mm": 0.0,
+        "status": "screened",
+        "rejection_reasons": [],
+        "on_proxy_pareto_front": true,
+        "slicer_metrics": null,
+        "structural_results": null
+      },
+      {
+        "id": "candidate-bfd3e9151dc6a7223da1",
+        "baseline": false,
+        "placement": {
+          "rotation": {
+            "matrix": [
+              [
+                -1,
+                0,
+                0
+              ],
+              [
+                0,
+                1,
+                0
+              ],
+              [
+                0,
+                0,
+                -1
+              ]
+            ]
+          },
+          "translation_mm": [
+            30.0,
+            0.0,
+            40.0
+          ]
+        },
+        "dimensions_mm": [
+          30.0,
+          10.0,
+          40.0
+        ],
+        "proxy_metrics": {
+          "overhang_area_proxy_mm2": 0.0,
+          "build_height_mm": 40.0,
+          "bed_contact_area_mm2": 300.0
+        },
+        "geometry_sha256": "59a7b2d7a317dbca61430168e71a9df8b7ccf80717915f80182e2fdd1f2dcf34",
+        "max_edge_length_change_mm": 0.0,
+        "status": "screened",
+        "rejection_reasons": [],
+        "on_proxy_pareto_front": false,
+        "slicer_metrics": null,
+        "structural_results": null
+      }
+    ],
+    "pareto_candidate_ids": [
+      "candidate-e24b57bdc43a63435ff1",
+      "candidate-3fd469ff965e864dfab1",
+      "candidate-71d966bb387aab626017",
+      "candidate-d137143078d42a280ab3",
+      "candidate-b759681d696cc3eff4e2",
+      "candidate-5ea3c1bb1ba50d85c8e0",
+      "candidate-9bec5b310048769f00e3",
+      "candidate-b13977c14889b584168d"
+    ],
+    "warnings": [
+      "Self-intersections, shell nesting and vertex manifoldness are not checked; this report does not certify printability.",
+      "Geometry screening only: overhang area and height are not support grams, filament savings or print time. Slicing has not run.",
+      "Whole-part placement changes the print coordinate frame; all regions remain unchanged in model coordinates. No local geometry or process settings were edited.",
+      "Orientation changes may affect FDM strength and surface quality. Loads, anisotropy, adhesion, stability, bridges, occlusion and printer keep-outs are not evaluated.",
+      "The Pareto front minimizes overhang-area proxy and build height; equal alternatives are retained. This is not a print recommendation."
+    ]
+  },
+  "artifacts": [
+    {
+      "candidate_id": "candidate-13697d179cd5a0c728f8",
+      "path": "candidate-13697d179cd5a0c728f8.obj",
+      "sha256": "94aa03f5ecc084ae60730c96ac50247740d25a17c60daaa278168a7e5b018436",
+      "byte_length": 370,
+      "units": "millimetres"
+    },
+    {
+      "candidate_id": "candidate-e24b57bdc43a63435ff1",
+      "path": "candidate-e24b57bdc43a63435ff1.obj",
+      "sha256": "529341651d3648f7fab88c1d74ffa3ccc8d4795a8fef22ef05a1be08337ceefd",
+      "byte_length": 370,
+      "units": "millimetres"
+    },
+    {
+      "candidate_id": "candidate-b748457d7f94d62cc8ac",
+      "path": "candidate-b748457d7f94d62cc8ac.obj",
+      "sha256": "73b0db743cc6998869c60c25ff32023df049f3ebd5349c22c816fc28eed313bc",
+      "byte_length": 370,
+      "units": "millimetres"
+    },
+    {
+      "candidate_id": "candidate-4401d4f0fc3937798d02",
+      "path": "candidate-4401d4f0fc3937798d02.obj",
+      "sha256": "9800350ab3e1d6a6b646fefb42f54309f6360ebb44d894ab518209f80781e1a1",
+      "byte_length": 370,
+      "units": "millimetres"
+    },
+    {
+      "candidate_id": "candidate-1de76441d64545953135",
+      "path": "candidate-1de76441d64545953135.obj",
+      "sha256": "29ffb5c1b1fd962c34f9a2921ac6151d3f78a10f634a859f80a79d3420bef650",
+      "byte_length": 370,
+      "units": "millimetres"
+    },
+    {
+      "candidate_id": "candidate-157ea003d98af59db0a8",
+      "path": "candidate-157ea003d98af59db0a8.obj",
+      "sha256": "2ec8db0fcbfe6a1dd76d6a1d332322174f44d7dc5abb9d506b293edeb26842b3",
+      "byte_length": 370,
+      "units": "millimetres"
+    },
+    {
+      "candidate_id": "candidate-3fd469ff965e864dfab1",
+      "path": "candidate-3fd469ff965e864dfab1.obj",
+      "sha256": "fc130c43421fb8c2bce4208c96237a8cbe5d23a928215282e86b9eaf8e3a748a",
+      "byte_length": 370,
+      "units": "millimetres"
+    },
+    {
+      "candidate_id": "candidate-71d966bb387aab626017",
+      "path": "candidate-71d966bb387aab626017.obj",
+      "sha256": "356e1350ef30f9cbd37e9f9cf547404620221dd974191aafb6add86f3b99baeb",
+      "byte_length": 370,
+      "units": "millimetres"
+    },
+    {
+      "candidate_id": "candidate-72b6b18faa19ad853a42",
+      "path": "candidate-72b6b18faa19ad853a42.obj",
+      "sha256": "8aa45f59c0dd9d4fa9f81944cf044ddc6715825b8f5a3f39ae84c8a70d999033",
+      "byte_length": 370,
+      "units": "millimetres"
+    },
+    {
+      "candidate_id": "candidate-9211e720dcf1b6242b40",
+      "path": "candidate-9211e720dcf1b6242b40.obj",
+      "sha256": "0049f4d2afadd23ffbe20ee9e0f27ca0f3c9b99de0e2ac2cfe9081826df5cf38",
+      "byte_length": 370,
+      "units": "millimetres"
+    },
+    {
+      "candidate_id": "candidate-bd2c82443e0e1e7c473f",
+      "path": "candidate-bd2c82443e0e1e7c473f.obj",
+      "sha256": "849082d301d0480ee2809d64b8bc5233dee671f1adca8845cccaf83d98e644f0",
+      "byte_length": 370,
+      "units": "millimetres"
+    },
+    {
+      "candidate_id": "candidate-81c0995d330690485765",
+      "path": "candidate-81c0995d330690485765.obj",
+      "sha256": "6414210fb260ad4ae42de3d792c6f95a566c8796434e0c76e4f6ce09b7a93bf7",
+      "byte_length": 370,
+      "units": "millimetres"
+    },
+    {
+      "candidate_id": "candidate-d137143078d42a280ab3",
+      "path": "candidate-d137143078d42a280ab3.obj",
+      "sha256": "5d4627d3256f8103bd33f706ed7f1c947f0ff2038e154901fece70b2bde38b5a",
+      "byte_length": 370,
+      "units": "millimetres"
+    },
+    {
+      "candidate_id": "candidate-3d129464c3cccd1b3af8",
+      "path": "candidate-3d129464c3cccd1b3af8.obj",
+      "sha256": "2dbbe8bd72930c22a9f83bb02c3c7ceb9f8cc36cae775780747e7bb6b65ba948",
+      "byte_length": 370,
+      "units": "millimetres"
+    },
+    {
+      "candidate_id": "candidate-e670e215834d86b0f0c3",
+      "path": "candidate-e670e215834d86b0f0c3.obj",
+      "sha256": "014545a169c33731f50237086070b590772bacb2e04bfea52eccde2efd0a6d06",
+      "byte_length": 370,
+      "units": "millimetres"
+    },
+    {
+      "candidate_id": "candidate-645e406a57beabd281ea",
+      "path": "candidate-645e406a57beabd281ea.obj",
+      "sha256": "aea4eb2f9e295156e86f3953d58b213286614237a0214d3b1de46b06fd01b6e3",
+      "byte_length": 370,
+      "units": "millimetres"
+    },
+    {
+      "candidate_id": "candidate-3e2e9fa0b2ca16639a6e",
+      "path": "candidate-3e2e9fa0b2ca16639a6e.obj",
+      "sha256": "034801897ea2d5e3a34a3b073115d455e2892ebb8d992edf8055f52d1f341418",
+      "byte_length": 370,
+      "units": "millimetres"
+    },
+    {
+      "candidate_id": "candidate-99932f9400cbc6c1fe97",
+      "path": "candidate-99932f9400cbc6c1fe97.obj",
+      "sha256": "6de867b226e03fcae547264a53cda00dced88ce8f6898691e55f4e4e1b8754d8",
+      "byte_length": 370,
+      "units": "millimetres"
+    },
+    {
+      "candidate_id": "candidate-b759681d696cc3eff4e2",
+      "path": "candidate-b759681d696cc3eff4e2.obj",
+      "sha256": "c6eca53b114a680e4359a6d0aabaa3bee93d73a72e115beaed91fb50d8cb3912",
+      "byte_length": 370,
+      "units": "millimetres"
+    },
+    {
+      "candidate_id": "candidate-5ea3c1bb1ba50d85c8e0",
+      "path": "candidate-5ea3c1bb1ba50d85c8e0.obj",
+      "sha256": "102665b1a8a19d010e3a310f35fbfc771a5ca2f7ad2c8985a0643fcebdac76bc",
+      "byte_length": 370,
+      "units": "millimetres"
+    },
+    {
+      "candidate_id": "candidate-9bec5b310048769f00e3",
+      "path": "candidate-9bec5b310048769f00e3.obj",
+      "sha256": "c820fff56fda1b9bdfb7b623d15545cdd1b404cd3435a6c3f74fa4f655aefc3c",
+      "byte_length": 370,
+      "units": "millimetres"
+    },
+    {
+      "candidate_id": "candidate-f711950836a61d4f17f6",
+      "path": "candidate-f711950836a61d4f17f6.obj",
+      "sha256": "e8be7a9bc7784c1ccf5037194ee8ea1930b5a549e5d0dbbffac6fb43a056630d",
+      "byte_length": 370,
+      "units": "millimetres"
+    },
+    {
+      "candidate_id": "candidate-b13977c14889b584168d",
+      "path": "candidate-b13977c14889b584168d.obj",
+      "sha256": "7c056016d5ddc6fb104d62f799782f2570da3c8834bf7b7b679f5f8145f430e6",
+      "byte_length": 370,
+      "units": "millimetres"
+    },
+    {
+      "candidate_id": "candidate-bfd3e9151dc6a7223da1",
+      "path": "candidate-bfd3e9151dc6a7223da1.obj",
+      "sha256": "19020eef5f2c33028d522a216e4eb1d209325d20ae08d96322018a24f96c2b02",
+      "byte_length": 370,
+      "units": "millimetres"
+    }
+  ]
+}

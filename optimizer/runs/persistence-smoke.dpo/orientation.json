@@ -1,0 +1,10 @@
+{
+  "format": "dhorix-orientation",
+  "version": 1,
+  "source_sha256": "7bdefc83a06f4be74892226e0a96d76ba7d582453a0fdbc0a3f97356c0c9bccc",
+  "rotation_deg": [
+    0.0,
+    0.0,
+    30.0
+  ]
+}

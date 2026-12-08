@@ -1,0 +1,25 @@
+[package]
+name = "dpo-io"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+dpo-core.workspace = true
+dpo-mesh.workspace = true
+dpo-regions.workspace = true
+dpo-robot.workspace = true
+dpo-topology.workspace = true
+serde_json.workspace = true
+serde.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+zip = { version = "=9.2.2", default-features = false, features = ["deflate"] }
+roxmltree = "=0.21.2"
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

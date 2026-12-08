@@ -5,7 +5,11 @@ import HomePage from './HomePage';
 import './App.css';
 
 const TOOL_COMPONENTS: Record<AppToolId, ComponentType> = {
+  timelapse: lazy(() => import('./tools/GcodeTimelapse')),
+  optimizer: lazy(() => import('./tools/PrintOptimizer')),
+  leg: lazy(() => import('./tools/QuadrupedLeg')),
   hirth: lazy(() => import('./tools/HirthCoupling')),
+  assets: lazy(() => import('./tools/ImageAssets')),
   image3d: lazy(() => import('./tools/ImageTo3d')),
   perfboard: lazy(() => import('./tools/Perfboard')),
   simplify: lazy(() => import('./tools/ModelSimplifier')),

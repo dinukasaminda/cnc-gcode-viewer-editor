@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "The servo on each joint.",
+  "$id": "dhx:rig/1",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "description": "Path to this schema, for editors.",
+      "type": "string"
+    },
+    "format": {
+      "description": "Always \"dhx\".",
+      "const": "dhx"
+    },
+    "version": {
+      "description": "Version of this file kind's layout.",
+      "maximum": 1,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "kind": {
+      "description": "The servo on each joint.",
+      "const": "rig"
+    },
+    "description": {
+      "description": "What this file is used for.",
+      "type": "string"
+    },
+    "servos": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "joint": {
+            "type": "string"
+          },
+          "mass_g": {
+            "type": "number"
+          },
+          "model": {
+            "type": "string"
+          },
+          "speed_dps": {
+            "type": "number"
+          },
+          "torque_nm": {
+            "type": "number"
+          }
+        },
+        "required": ["joint", "model", "torque_nm", "speed_dps"],
+        "type": "object"
+      },
+      "type": "array"
+    }
+  },
+  "required": ["format", "version", "kind", "servos"],
+  "title": "Dhorix rig",
+  "type": "object"
+}

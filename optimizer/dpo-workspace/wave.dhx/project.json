@@ -1,0 +1,14 @@
+{
+  "$schema": "schemas/project.schema.json",
+  "format": "dhx",
+  "version": 1,
+  "kind": "project",
+  "description": "Dhorix robot project: edit any JSON file and reload",
+  "name": "Axoten Wave",
+  "objects": ["objects/axoten_wave_v1/object.json"],
+  "units": {
+    "angle": "deg",
+    "length": "mm",
+    "mass": "kg"
+  }
+}

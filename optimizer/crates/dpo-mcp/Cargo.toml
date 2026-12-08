@@ -1,0 +1,26 @@
+[package]
+name = "dpo-mcp"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "dpo-mcp"
+path = "src/main.rs"
+
+[dependencies]
+clap.workspace = true
+dpo-core.workspace = true
+dpo-io.workspace = true
+dpo-mesh.workspace = true
+dpo-robot.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,12 @@
+{
+  "$schema": "../schemas/material.schema.json",
+  "format": "dhx",
+  "version": 1,
+  "kind": "material",
+  "description": "Printed body shell",
+  "name": "shell_white",
+  "color_rgb": [236, 236, 230],
+  "finish": "satin",
+  "density_g_cm3": 1.24,
+  "fill_fraction": 0.3
+}

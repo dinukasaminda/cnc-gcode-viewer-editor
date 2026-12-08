@@ -162,17 +162,38 @@ export interface ThreemfObject {
   geometry: THREE.BufferGeometry;
 }
 
+export interface Export3mfOptions {
+  /**
+   * true: one build object made of the parts as components — slicers load it
+   * as a single object with parts (moves together, keeps per-part settings).
+   * false (default): every part is its own object on the plate.
+   */
+  singleObject?: boolean;
+}
+
 /** Build a 3MF (ZIP) with one or more mesh objects (separate printable parts). */
 export function exportGeometriesTo3mf(
   objects: ThreemfObject[],
-  title = 'Model'
+  title = 'Model',
+  options: Export3mfOptions = {}
 ): Uint8Array {
   if (objects.length === 0) throw new Error('No objects to export');
 
-  const resourceXml = objects
+  let resourceXml = objects
     .map((o, i) => geometryToMeshXml(o.geometry, i + 1, o.name || `Part ${i + 1}`))
     .join('\n');
-  const buildXml = objects.map((_, i) => `    <item objectid="${i + 1}" />`).join('\n');
+  let buildXml = objects.map((_, i) => `    <item objectid="${i + 1}" />`).join('\n');
+  if (options.singleObject && objects.length > 1) {
+    const groupId = objects.length + 1;
+    const components = objects.map((_, i) => `        <component objectid="${i + 1}" />`).join('\n');
+    resourceXml += `
+    <object id="${groupId}" name="${escapeXml(title)}" type="model">
+      <components>
+${components}
+      </components>
+    </object>`;
+    buildXml = `    <item objectid="${groupId}" />`;
+  }
 
   const modelXml = `<?xml version="1.0" encoding="UTF-8"?>
 <model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">

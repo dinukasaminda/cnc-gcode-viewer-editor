@@ -1,0 +1,33 @@
+{
+  "$schema": "../../../schemas/component.schema.json",
+  "format": "dhx",
+  "version": 1,
+  "kind": "component",
+  "description": "Right forearm and hand",
+  "name": "right_forearm",
+  "foot": false,
+  "mass_kg": 0.03,
+  "parts": [
+    {
+      "name": "forearm",
+      "material": "shell_white",
+      "origin_mm": [0, 0, -17],
+      "rotation_deg": [0, 0, 0],
+      "geometry": {
+        "type": "cylinder",
+        "diameter_mm": 16,
+        "length_mm": 34
+      }
+    },
+    {
+      "name": "hand",
+      "material": "accent_teal",
+      "origin_mm": [0, 0, -44],
+      "rotation_deg": [0, 0, 0],
+      "geometry": {
+        "type": "sphere",
+        "diameter_mm": 24
+      }
+    }
+  ]
+}

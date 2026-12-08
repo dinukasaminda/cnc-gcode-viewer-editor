@@ -1,0 +1,325 @@
+{
+  "schema_version": 1,
+  "started_at_utc": "2026-11-03T04:02:23.683854+00:00",
+  "platform": "macOS-26.2-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "processor": "arm",
+  "python": "3.13.9",
+  "environment_notes": "Local development machine with browser and Codex open; thermal state not instrumented; release build; one warmup and five measured CLI runs per source.",
+  "cli_sha256": "27e95006bc980042cd7e02ecc0be42c53df1bc16abe15faadebfbfd3f78a41b2",
+  "viewer_sha256": "543b639638b8d4cad96e652a928962202f42a3ada04a1e554e6c4b5eebbc973d",
+  "manifest_sha256": "786f5cda902516516b3d08492c46c99865a33b72769ba80d9ba4fbe25db1f39b",
+  "cargo_lock_sha256": "c0e6cef155d79ceb86055abff0712fbd24b84d64abd321413980b8b0c32c78c1",
+  "timing_scope": "CLI process wall time including startup, import, diagnostics and JSON serialization; not viewport frame time",
+  "cache_policy": "one warmup followed by five measured runs; OS caches not flushed",
+  "thermal_state": "not_instrumented",
+  "slicing": "not_run",
+  "physical_validation": "not_run",
+  "fixtures": [
+    {
+      "id": "BM-01",
+      "status": "passed",
+      "screenshots": [
+        {
+          "path": "BM-01-solid.png",
+          "sha256": "4b065125f5625aa370756f990adca5252413d71192c4e0337dcca2bbd2a7bf4e",
+          "visual_review": "pending"
+        },
+        {
+          "path": "BM-01-edges.png",
+          "sha256": "733551e4daf7d1f7783e43b7827e710d65b94058639079a54805d2e259c3c037",
+          "visual_review": "Reviewed in this Codex session: model visible within bounds, expected dimensions/triangle counts shown, no missing faces apparent; not a geometric or physical certification."
+        },
+        {
+          "path": "BM-01-wireframe.png",
+          "sha256": "8f5634c7d399c0cb56b165c978e1ba9a1409287020981c3a25adb2a72b5d5625",
+          "visual_review": "pending"
+        },
+        {
+          "path": "BM-01-normals.png",
+          "sha256": "a089f7466254bdbde15ef9ef5fd5cb1c4272d5f65599212b0303b8f0b55c62bd",
+          "visual_review": "pending"
+        }
+      ],
+      "inspection": {
+        "report_schema_version": 1,
+        "source": {
+          "original_name": "source.stl",
+          "sha256": "3c9b74364441718c54c810bfd8dde71abbd3fce938da907c5fcc1de9db7005ad",
+          "byte_length": 71584,
+          "format": "stl",
+          "input_units": "millimetres"
+        },
+        "geometry": {
+          "vertex_count": 713,
+          "triangle_count": 1430,
+          "objects": [
+            {
+              "name": "model",
+              "first_triangle": 0,
+              "triangle_count": 1430
+            }
+          ],
+          "bounds_mm": {
+            "min": [
+              -5.551115123125783e-16,
+              1.2440603971481323,
+              -50.0
+            ],
+            "max": [
+              38.610355377197266,
+              48.75593948364258,
+              1.1102230246251565e-15
+            ]
+          },
+          "dimensions_mm": [
+            38.610355377197266,
+            47.511879086494446,
+            50.0
+          ],
+          "surface_area_mm2": 5983.903312939788,
+          "volume_mm3": 14843.69898070777,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "inconsistent_winding_edges": 0,
+          "degenerate_triangles": 0,
+          "duplicate_triangles": 0,
+          "components": [
+            {
+              "triangle_count": 1430,
+              "closed_and_consistently_oriented": true,
+              "inward_winding": false,
+              "signed_volume_mm3": 14843.69898070777
+            }
+          ],
+          "warnings": [
+            "Self-intersections, shell nesting and vertex manifoldness are not checked; this report does not certify printability."
+          ]
+        },
+        "build_envelope_mm": [
+          180.0,
+          180.0,
+          180.0
+        ],
+        "fits_after_translation_without_rotation": true,
+        "slicer_metrics": null,
+        "structural_results": null
+      },
+      "timings_ms": [
+        5.1085840000268945,
+        4.502792000039335,
+        3.8613749998148705,
+        3.9619999997739797,
+        3.0423339999288146
+      ],
+      "median_ms": 3.9619999997739797,
+      "min_ms": 3.0423339999288146,
+      "max_ms": 5.1085840000268945,
+      "source_unchanged": true
+    },
+    {
+      "id": "BM-02",
+      "status": "passed",
+      "screenshots": [
+        {
+          "path": "BM-02-solid.png",
+          "sha256": "ed8da1ad0bd1c37e882798a2ff8b928164e667244449a734239e0d0c8410e876",
+          "visual_review": "pending"
+        },
+        {
+          "path": "BM-02-edges.png",
+          "sha256": "612e20d2bf6f7714235e5445c78575fd59d33354d0ce0e2d26924395cf92cf64",
+          "visual_review": "Reviewed in this Codex session: model visible within bounds, expected dimensions/triangle counts shown, no missing faces apparent; not a geometric or physical certification."
+        },
+        {
+          "path": "BM-02-wireframe.png",
+          "sha256": "9f88cd475ff732594d0b1597a81e20728175f973d0f40b96d9b42d46caa95f8b",
+          "visual_review": "pending"
+        },
+        {
+          "path": "BM-02-normals.png",
+          "sha256": "6339102319a2a0432f3a5b3f00aca8a41bb2c428a103d5081c8fc2d4db5ebd7b",
+          "visual_review": "pending"
+        }
+      ],
+      "inspection": {
+        "report_schema_version": 1,
+        "source": {
+          "original_name": "source.stl",
+          "sha256": "3cab6930870b7b3d80d06747be028bc42d61b8c40bae20bb8f1c654762c50ab1",
+          "byte_length": 60184,
+          "format": "stl",
+          "input_units": "millimetres"
+        },
+        "geometry": {
+          "vertex_count": 601,
+          "triangle_count": 1202,
+          "objects": [
+            {
+              "name": "model",
+              "first_triangle": 0,
+              "triangle_count": 1202
+            }
+          ],
+          "bounds_mm": {
+            "min": [
+              -67.0,
+              -15.0,
+              0.0
+            ],
+            "max": [
+              67.0,
+              14.5,
+              33.0
+            ]
+          },
+          "dimensions_mm": [
+            134.0,
+            29.5,
+            33.0
+          ],
+          "surface_area_mm2": 20154.133109880167,
+          "volume_mm3": 37309.50201629596,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "inconsistent_winding_edges": 0,
+          "degenerate_triangles": 0,
+          "duplicate_triangles": 0,
+          "components": [
+            {
+              "triangle_count": 1202,
+              "closed_and_consistently_oriented": true,
+              "inward_winding": false,
+              "signed_volume_mm3": 37309.50201629596
+            }
+          ],
+          "warnings": [
+            "Self-intersections, shell nesting and vertex manifoldness are not checked; this report does not certify printability."
+          ]
+        },
+        "build_envelope_mm": [
+          180.0,
+          180.0,
+          180.0
+        ],
+        "fits_after_translation_without_rotation": true,
+        "slicer_metrics": null,
+        "structural_results": null
+      },
+      "timings_ms": [
+        3.296208000392653,
+        3.436499999679654,
+        3.7008330000389833,
+        3.335334000439616,
+        3.4851670002353785
+      ],
+      "median_ms": 3.436499999679654,
+      "min_ms": 3.296208000392653,
+      "max_ms": 3.7008330000389833,
+      "source_unchanged": true
+    },
+    {
+      "id": "BM-03",
+      "status": "passed",
+      "screenshots": [
+        {
+          "path": "BM-03-solid.png",
+          "sha256": "69ca524c9c8f282f984ff0990127af539ae85e279b12f2110c13e1ee36a2db4e",
+          "visual_review": "pending"
+        },
+        {
+          "path": "BM-03-edges.png",
+          "sha256": "872998ae3122237a37762db72bf8f3ce8f32d47b0b424ee412a806fc1c420fee",
+          "visual_review": "Reviewed in this Codex session: model visible within bounds, expected dimensions/triangle counts shown, no missing faces apparent; not a geometric or physical certification."
+        },
+        {
+          "path": "BM-03-wireframe.png",
+          "sha256": "a7b97cbc180a54479bd5ac81e789b652b9992359f256a176414c1a8299cf8184",
+          "visual_review": "pending"
+        },
+        {
+          "path": "BM-03-normals.png",
+          "sha256": "1fa18f9e42e5d03918c15e3f503640d553ea6a6fffe05dcd79629c0aa5e2a553",
+          "visual_review": "pending"
+        }
+      ],
+      "inspection": {
+        "report_schema_version": 1,
+        "source": {
+          "original_name": "source.stl",
+          "sha256": "659ad9e4122e0b8365627da6593ff28b0b2a5bcd694ccbf2a2320e56e29cc56c",
+          "byte_length": 32284,
+          "format": "stl",
+          "input_units": "millimetres"
+        },
+        "geometry": {
+          "vertex_count": 316,
+          "triangle_count": 644,
+          "objects": [
+            {
+              "name": "model",
+              "first_triangle": 0,
+              "triangle_count": 644
+            }
+          ],
+          "bounds_mm": {
+            "min": [
+              0.0,
+              -4.199999809265137,
+              -8.095781667662519e-15
+            ],
+            "max": [
+              193.39999389648438,
+              25.0,
+              118.0
+            ]
+          },
+          "dimensions_mm": [
+            193.39999389648438,
+            29.199999809265137,
+            118.00000000000001
+          ],
+          "surface_area_mm2": 46651.87615007487,
+          "volume_mm3": 91919.77804779452,
+          "boundary_edges": 0,
+          "non_manifold_edges": 0,
+          "inconsistent_winding_edges": 0,
+          "degenerate_triangles": 0,
+          "duplicate_triangles": 0,
+          "components": [
+            {
+              "triangle_count": 644,
+              "closed_and_consistently_oriented": true,
+              "inward_winding": false,
+              "signed_volume_mm3": 91919.77804779452
+            }
+          ],
+          "warnings": [
+            "Self-intersections, shell nesting and vertex manifoldness are not checked; this report does not certify printability."
+          ]
+        },
+        "build_envelope_mm": [
+          180.0,
+          180.0,
+          180.0
+        ],
+        "fits_after_translation_without_rotation": false,
+        "slicer_metrics": null,
+        "structural_results": null
+      },
+      "timings_ms": [
+        4.936875000112195,
+        3.498833999856288,
+        3.3959580000555434,
+        3.259707999859529,
+        2.920625000115251
+      ],
+      "median_ms": 3.3959580000555434,
+      "min_ms": 2.920625000115251,
+      "max_ms": 4.936875000112195,
+      "source_unchanged": true
+    }
+  ],
+  "passed": true,
+  "hardware_description": "Apple M4 Pro, 24 GiB RAM (sysctl machdep.cpu.brand_string and hw.memsize)"
+}

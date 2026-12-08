@@ -1,0 +1,12 @@
+{
+  "$schema": "../schemas/material.schema.json",
+  "format": "dhx",
+  "version": 1,
+  "kind": "material",
+  "description": "Face visor and eyes",
+  "name": "visor_black",
+  "color_rgb": [30, 34, 40],
+  "finish": "gloss",
+  "density_g_cm3": 1.24,
+  "fill_fraction": 1.0
+}

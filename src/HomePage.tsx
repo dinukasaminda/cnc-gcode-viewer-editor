@@ -8,6 +8,37 @@ interface Props {
 function ToolGlyph({ id }: { id: AppToolId }) {
   // Simple line icons, drawn in currentColor.
   switch (id) {
+    case 'timelapse':
+      return (
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M8 38h32M11 33h26M14 28h20M17 23h14" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+          <rect x="30" y="6" width="14" height="10" rx="2" fill="none" stroke="currentColor" strokeWidth="2.2" />
+          <circle cx="37" cy="11" r="2.6" fill="currentColor" />
+          <path d="M24 18V10h4" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="2.5 2" strokeLinecap="round" />
+        </svg>
+      );
+    case 'optimizer':
+      return (
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M6 40h36" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M14 40V24l10-10 10 10v16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" />
+          <path d="M34 8a10 10 0 0 1 6 6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M40 8v6h-6" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M19 33l4 3 7-8" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      );
+    case 'leg':
+      return (
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <rect x="6" y="6" width="22" height="9" rx="2" fill="none" stroke="currentColor" strokeWidth="2.5" />
+          <path d="M14 15l12 12-6 13" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="14" cy="15" r="2.6" fill="currentColor" />
+          <circle cx="26" cy="27" r="2.6" fill="currentColor" />
+          <circle cx="20" cy="40" r="3" fill="none" stroke="currentColor" strokeWidth="2.2" />
+          <path d="M34 8a10 10 0 0 1 8 8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeDasharray="2.5 2.5" />
+          <path d="M33 28h9M37.5 23.5v9" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+      );
     case 'hirth':
       return (
         <svg viewBox="0 0 48 48" aria-hidden="true">
@@ -27,6 +58,16 @@ function ToolGlyph({ id }: { id: AppToolId }) {
               />
             );
           })}
+        </svg>
+      );
+    case 'assets':
+      return (
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <rect x="5" y="9" width="38" height="30" rx="3" fill="none" stroke="currentColor" strokeWidth="2.5" />
+          <rect x="10" y="14" width="12" height="9" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="3 2" />
+          <rect x="26" y="14" width="12" height="9" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="3 2" />
+          <rect x="10" y="26" width="12" height="9" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="3 2" />
+          <path d="M28 33l4-5 4 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
         </svg>
       );
     case 'image3d':

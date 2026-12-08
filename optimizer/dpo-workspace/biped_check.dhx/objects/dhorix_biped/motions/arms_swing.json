@@ -1,0 +1,38 @@
+{
+  "$schema": "../../../schemas/motion.schema.json",
+  "format": "dhx",
+  "version": 1,
+  "kind": "motion",
+  "description": "Swing both arms in opposition, as when walking",
+  "name": "arms_swing",
+  "keyframes": [
+    {
+      "time_s": 0,
+      "angles_deg": {
+        "left_shoulder": 0,
+        "right_shoulder": 0
+      }
+    },
+    {
+      "time_s": 0.5,
+      "angles_deg": {
+        "left_shoulder": 35,
+        "right_shoulder": -35
+      }
+    },
+    {
+      "time_s": 1.0,
+      "angles_deg": {
+        "left_shoulder": -35,
+        "right_shoulder": 35
+      }
+    },
+    {
+      "time_s": 1.5,
+      "angles_deg": {
+        "left_shoulder": 0,
+        "right_shoulder": 0
+      }
+    }
+  ]
+}

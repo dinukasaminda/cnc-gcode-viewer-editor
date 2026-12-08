@@ -1,0 +1,32 @@
+{
+  "schema_version": 2,
+  "name": "Synthetic saved workspace",
+  "source": {
+    "original_name": "cube_20mm.obj",
+    "sha256": "7bdefc83a06f4be74892226e0a96d76ba7d582453a0fdbc0a3f97356c0c9bccc",
+    "byte_length": 257,
+    "format": "obj",
+    "input_units": "millimetres"
+  },
+  "regions": [
+    {
+      "id": "Editable source",
+      "bounds_mm": {
+        "min": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "max": [
+          20.0,
+          20.0,
+          20.0
+        ]
+      },
+      "mode": "fully_editable",
+      "boundary_tolerance_mm": 0.05,
+      "protected_features": []
+    }
+  ],
+  "face_sets": []
+}

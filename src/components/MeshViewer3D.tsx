@@ -8,6 +8,8 @@ export interface ViewerPart {
   id: string;
   geometry: THREE.BufferGeometry;
   color: number;
+  /** Use the geometry's `color` attribute (per-vertex / per-face overlays). */
+  vertexColors?: boolean;
 }
 
 export interface PartClickEvent {
@@ -45,6 +47,13 @@ export interface MeasureOverlayLine {
   showEnds?: boolean;
 }
 
+export interface PartDragEvent {
+  partId: string;
+  phase: 'start' | 'move' | 'end';
+  /** Cursor ray on the drag plane (through the grabbed point, normal `dragPlaneNormal`). */
+  point: MeasurePoint;
+}
+
 export interface MeshViewer3DProps {
   parts: ViewerPart[];
   wireframe?: boolean;
@@ -66,6 +75,11 @@ export interface MeshViewer3DProps {
   onSurfaceMove?: (ev: SurfaceHitEvent | null) => void;
   /** Drag an existing measure cross onto a new surface point. */
   onMeasurePointMove?: (index: number, point: MeasurePoint) => void;
+  /** Parts that can be grabbed with the left button and dragged (orbit / pan pause meanwhile). */
+  dragPartIds?: string[];
+  /** Normal of the plane the drag point moves on (default +Z). */
+  dragPlaneNormal?: [number, number, number];
+  onPartDrag?: (ev: PartDragEvent) => void;
   /** Filled with a function that captures an orthographic TOP PNG (data URL). */
   captureTopViewRef?: MutableRefObject<(() => string | null) | null>;
 }
@@ -316,6 +330,9 @@ export function MeshViewer3D({
   onSurfaceHit,
   onSurfaceMove,
   onMeasurePointMove,
+  dragPartIds,
+  dragPlaneNormal,
+  onPartDrag,
   captureTopViewRef,
 }: MeshViewer3DProps) {
   const shellRef = useRef<HTMLDivElement>(null);
@@ -332,6 +349,12 @@ export function MeshViewer3D({
   measureModeRef.current = measureMode;
   const onMeasurePointMoveRef = useRef(onMeasurePointMove);
   onMeasurePointMoveRef.current = onMeasurePointMove;
+  const dragPartIdsRef = useRef(dragPartIds);
+  dragPartIdsRef.current = dragPartIds;
+  const dragPlaneNormalRef = useRef(dragPlaneNormal);
+  dragPlaneNormalRef.current = dragPlaneNormal;
+  const onPartDragRef = useRef(onPartDrag);
+  onPartDragRef.current = onPartDrag;
 
   const ctxRef = useRef<{
     renderer: THREE.WebGLRenderer;
@@ -403,7 +426,7 @@ export function MeshViewer3D({
     renderer.domElement.style.cursor = 'grab';
 
     const onPointerCursorDown = () => {
-      if (dragging) {
+      if (dragging || partDrag) {
         renderer.domElement.style.cursor = 'grabbing';
         return;
       }
@@ -454,6 +477,23 @@ export function MeshViewer3D({
     const pointer = new THREE.Vector2();
     let down: { x: number; y: number; button: number } | null = null;
     let dragging: { index: number } | null = null;
+    let partDrag: { partId: string; plane: THREE.Plane } | null = null;
+    const planeHit = new THREE.Vector3();
+
+    const rayOnPlane = (e: PointerEvent, plane: THREE.Plane) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      if (rect.width < 1 || rect.height < 1) return null;
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      return raycaster.ray.intersectPlane(plane, planeHit);
+    };
+    const draggablePick = (e: PointerEvent) => {
+      const ids = dragPartIdsRef.current;
+      if (!ids?.length || !onPartDragRef.current || measureModeRef.current !== 'off') return null;
+      const picked = pickFromEvent(e);
+      return picked && ids.includes(picked.partId) ? picked : null;
+    };
 
     const setCursor = (c: string) => {
       renderer.domElement.style.cursor = c;
@@ -499,7 +539,24 @@ export function MeshViewer3D({
       down = { x: e.clientX, y: e.clientY, button: e.button };
       if (e.button !== 0) return;
       const idx = pickMeasureHandle(e);
-      if (idx == null) return;
+      if (idx == null) {
+        const grab = draggablePick(e);
+        if (!grab) return;
+        const n = dragPlaneNormalRef.current ?? [0, 0, 1];
+        const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(...n).normalize(), grab.point);
+        partDrag = { partId: grab.partId, plane };
+        controls.enabled = false;
+        e.stopImmediatePropagation();
+        try {
+          renderer.domElement.setPointerCapture(e.pointerId);
+        } catch {
+          /* ignore */
+        }
+        setCursor('grabbing');
+        const { x, y, z } = grab.point;
+        onPartDragRef.current?.({ partId: grab.partId, phase: 'start', point: { x, y, z } });
+        return;
+      }
       dragging = { index: idx };
       controls.enabled = false;
       e.stopImmediatePropagation();
@@ -512,6 +569,11 @@ export function MeshViewer3D({
     };
 
     const onPointerMove = (e: PointerEvent) => {
+      if (partDrag) {
+        const hit = rayOnPlane(e, partDrag.plane);
+        if (hit) onPartDragRef.current?.({ partId: partDrag.partId, phase: 'move', point: { x: hit.x, y: hit.y, z: hit.z } });
+        return;
+      }
       if (dragging && onMeasurePointMoveRef.current) {
         const picked = pickFromEvent(e);
         if (picked) {
@@ -528,7 +590,10 @@ export function MeshViewer3D({
         return;
       }
       if (measureModeRef.current !== 'off') setCursor('crosshair');
-      else setCursor('grab');
+      else if (e.buttons === 0 && draggablePick(e)) {
+        setCursor('pointer');
+        return;
+      } else setCursor('grab');
       if (measureModeRef.current === 'off' || !onSurfaceMoveRef.current) return;
       const picked = pickFromEvent(e);
       if (!picked) {
@@ -552,6 +617,21 @@ export function MeshViewer3D({
     };
 
     const onPointerUp = (e: PointerEvent) => {
+      if (partDrag) {
+        const hit = rayOnPlane(e, partDrag.plane);
+        const pt = hit ? { x: hit.x, y: hit.y, z: hit.z } : { x: NaN, y: NaN, z: NaN };
+        onPartDragRef.current?.({ partId: partDrag.partId, phase: 'end', point: pt });
+        partDrag = null;
+        controls.enabled = true;
+        try {
+          renderer.domElement.releasePointerCapture(e.pointerId);
+        } catch {
+          /* ignore */
+        }
+        setCursor('grab');
+        down = null;
+        return;
+      }
       if (dragging) {
         dragging = null;
         controls.enabled = true;
@@ -706,7 +786,8 @@ export function MeshViewer3D({
       let mesh = ctx.meshes.get(part.id);
       if (!mesh) {
         const mat = new THREE.MeshStandardMaterial({
-          color: part.color,
+          color: part.vertexColors ? 0xffffff : part.color,
+          vertexColors: !!part.vertexColors,
           metalness: 0.05,
           roughness: 0.55,
           flatShading: false,
@@ -721,7 +802,8 @@ export function MeshViewer3D({
         mesh.geometry = part.geometry;
         mesh.userData.partId = part.id;
         const mat = mesh.material as THREE.MeshStandardMaterial;
-        mat.color.setHex(part.color);
+        mat.color.setHex(part.vertexColors ? 0xffffff : part.color);
+        mat.vertexColors = !!part.vertexColors;
         mat.wireframe = wireframe;
         mat.needsUpdate = true;
       }

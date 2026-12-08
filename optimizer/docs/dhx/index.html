@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dhorix robot projects (.dhx)</title>
+<style>
+  :root { --bg: #ffffff; --fg: #1d2430; --muted: #5b6575; --code: #f3f5f8; --accent: #1c6c66; --line: #dde2ea; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #11161e; --fg: #e4e8ee; --muted: #9aa5b5; --code: #1b222c; --accent: #5cc4b8; --line: #2a3240; }
+  }
+  body { background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, sans-serif; margin: 0; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1, h2, h3 { line-height: 1.25; } h2 { margin-top: 2em; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  code, pre { background: var(--code); border-radius: 4px; font: 14px/1.45 ui-monospace, monospace; }
+  code { padding: 1px 4px; } pre { padding: 12px; overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; } th, td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+  .muted { color: var(--muted); } a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+<h1>Dhorix robot projects (<code>.dhx</code>)</h1>
+<p class="muted">For people and AI assistants editing a robot as code. API version 1.</p>
+
+<p>A robot project is a folder whose <code>project.py</code> builds the robot in Python,
+with the <code>dhorix</code> module and <a href="https://github.com/CadQuery/cadquery">CadQuery</a>.
+Materials, components and their parts, joints, servos, motions and PID settings are all
+written in Python, so you can use variables, loops, functions and your own modules. There
+are no hand-written JSON files. Dhorix runs the project, checks every value and simulates
+the robot.</p>
+
+<h2>Folder layout</h2>
+<pre>skeleton.dhx/
+  project.py              the robot: import dhorix as dx; one dx.Robot(...)
+  parts/frame.py          your own modules (imported from project.py)
+  world.py                optional: the playground (a dx.World), imported by project.py
+  meshes/hand.obj         optional triangle meshes used with dx.mesh_file()
+  cache/build.json        generated: the last build (delete to rebuild)
+  docs/index.html         this guide</pre>
+<p>The project folder is on Python's import path, so <code>from parts.frame import strut</code>
+imports <code>parts/frame.py</code>.</p>
+
+<h2>A small project</h2>
+<pre>import cadquery as cq
+import dhorix as dx
+from parts.rod import rod
+
+robot = dx.Robot("Walker", root="body", description="Two-legged walker")
+white = robot.material("white", color_rgb=(236, 236, 230), finish="satin", fill_fraction=0.3)
+
+body = robot.component("body", mass_kg=0.3)
+body.part("shell", white, cq.Workplane("XY").box(80, 60, 40))
+
+for side, y in (("left", 20), ("right", -20)):
+    leg = robot.component(f"{side}_leg", foot=True)      # mass computed from the parts
+    leg.part("leg", white, rod(16, 60), origin_mm=(0, 0, -30))
+    robot.joint(f"{side}_hip", body, leg, pivot_mm=(0, y, -20), axis=(0, 1, 0),
+                limits_deg=(-45, 45))
+    robot.servo(f"{side}_hip", "MG90S", torque_nm=0.216, speed_dps=600, mass_g=13.4)
+
+robot.motion("step", [(0, {"left_hip": 0}), (0.5, {"left_hip": 20}), (1, {"left_hip": 0})])
+robot.pid("left_hip", kp=0.86, ki=0.43, kd=0.04)</pre>
+
+<h2>Units and frames</h2>
+<p>Lengths in millimetres, angles in degrees, masses in kilograms. X forward, Y to the
+robot's left, Z up.</p>
+<ul>
+<li><b>Robot origin</b> (<code>origin_mm</code>): where the robot sits.</li>
+<li><b>Component frame</b>: its origin is the pivot of the joint that moves the component (the robot origin for the root component); no rotation at zero joint angle.</li>
+<li><b>Part placement</b> (<code>origin_mm</code>, <code>rotation_deg</code>): the shape is rotated about X, then Y, then Z, then moved to the origin in its component's frame.</li>
+<li><b>Joint pivot and axis</b>: in the parent component's frame. Moving a pivot moves the child's frame, so shift its part origins back by the same amount to keep them in place.</li>
+</ul>
+
+<h2>The <code>dhorix</code> module</h2>
+<table>
+<tr><th>Call</th><th>Meaning</th></tr>
+<tr><td><code>dx.Robot(name, root, origin_mm=(0,0,0), description="")</code></td><td>The robot; create exactly one. <code>root</code> names the component everything hangs from.</td></tr>
+<tr><td><code>robot.material(name, color_rgb, finish="matte", density_g_cm3=1.24, fill_fraction=1.0, description="")</code></td><td>Colour (0–255), finish (<code>gloss</code>, <code>satin</code>, <code>matte</code>) and the density × fill used for masses you leave out.</td></tr>
+<tr><td><code>robot.component(name, mass_kg=None, foot=False, description="")</code></td><td>A rigid component. Without <code>mass_kg</code> the mass is computed from its closed parts. <code>foot=True</code> marks a component that can stand on the ground; its contact is the outline of the part's lowest points (a rounded rod end counts as a point).</td></tr>
+<tr><td><code>component.part(name, material, shape, origin_mm=(0,0,0), rotation_deg=(0,0,0))</code></td><td>A part. <code>material</code> is a material or its name; <code>shape</code> is a CadQuery Workplane, Shape or Assembly, or <code>dx.mesh_file("meshes/x.obj")</code>.</td></tr>
+<tr><td><code>robot.joint(name, parent, child, pivot_mm, axis, limits_deg, motion="hinge", description="")</code></td><td>A revolute joint between two components (objects or names). <code>motion</code> is <code>turn</code> (turns in place, like a shoulder) or <code>hinge</code> (bends, like a knee).</td></tr>
+<tr><td><code>robot.servo(joint, model, torque_nm, speed_dps, mass_g=0)</code></td><td>The servo on a joint. Joints without one use 0.21 N·m and 600 °/s and are reported.</td></tr>
+<tr><td><code>robot.motion(name, keyframes, description="")</code></td><td>Keyframes <code>(time_s, {joint: degrees})</code>; angles ease between them and joints a keyframe omits keep their angle.</td></tr>
+<tr><td><code>robot.pid(joint, kp, ki, kd, start_deg=0, target_deg=30, duration_s=1.5, max_overshoot_pct=5)</code></td><td>PID gains (N·m per radian, per radian-second, per radian per second) and the step test used to tune them.</td></tr>
+<tr><td><code>dx.mesh_file(path)</code></td><td>An OBJ mesh (millimetres) inside the project folder, used as a shape.</td></tr>
+</table>
+<p>Wrong values raise <code>dx.DhorixError</code>, and every error names the project file and
+line, for example <code>project.py:31: limits_deg must be [lowest, highest]</code>. Names must
+be unique; joints, servos, motions and PID settings must refer to components and joints
+that exist.</p>
+
+<h2 id="world">A world to stand in</h2>
+<p>A project may build one <code>dx.World</code>: a playground of solid CadQuery shapes in
+world millimetres (ground level at z = 0) around the robot. The default project keeps it in
+<code>world.py</code> (a floor with two pits, stairs up to a landing and a ramp down, a walled
+hall behind a gate, crates, barrels, a hurdle and a ball) and imports it from
+<code>project.py</code>.</p>
+<pre>world = dx.World("Playground", spawn_mm=(0, 0), spawn_yaw_deg=0)
+world.add("floor", cq.Workplane("XY").box(1800, 1200, 50).translate((500, 0, -25)),
+          color_rgb=(92, 112, 100))
+world.add("crate", cq.Workplane("XY").box(80, 80, 80), color_rgb=(170, 122, 72),
+          origin_mm=(-200, 250, 40))</pre>
+<table>
+<tr><th>Call</th><th>Meaning</th></tr>
+<tr><td><code>dx.World(name, spawn_mm=(0,0), spawn_yaw_deg=0, description="")</code></td><td>The world; at most one. The robot starts at <code>spawn_mm</code>, turned <code>spawn_yaw_deg</code> from facing +X.</td></tr>
+<tr><td><code>world.add(name, shape, color_rgb=(160,160,160), origin_mm=(0,0,0), rotation_deg=(0,0,0))</code></td><td>A solid item (up to 400): a CadQuery shape or <code>dx.mesh_file()</code>, rotated then placed like a part. Use closed solids, so Dhorix can tell what is inside them.</td></tr>
+</table>
+<p>In the Robot lab (<b>World</b> switch beside <b>Auto</b>) the robot stands at the spawn
+point on the highest upward-facing surface under its supporting feet, reachable up to 30 mm
+above the level it stood on, so it rests on floors, steps, landings and ramps and drops into
+pits. The canvas names the ground height and warns when the feet are on uneven ground, when a
+foot has nothing under it, and which items the robot passes into. Poses, gaits and motions
+are still simulated on level ground: the world places the result and checks it.</p>
+<p><b>Gravity</b> (row under the header): set <b>lift</b> and press <b>Drop</b> to release the
+robot in its current pose and simulate 3 s of falling, landing, sliding and tipping on the
+world's surfaces (or level ground without a world); <b>Play with gravity</b> plays the current
+gait or motion with the feet pushing on the ground. The canvas reports when it landed, the
+impact speed, the peak ground load and whether it came to rest upright, tipped over or fell
+off the world. This is a simplified rigid-body simulation: the joints are held rigid at the
+commanded angles (no servo compliance or stalls), contacts are stiff spring-dampers with
+Coulomb friction, and points only meet upward-facing surfaces, so a limb pushing into a wall's
+side passes through and is reported as a hit. It is not a measured drop test.</p>
+
+<h2>Shapes with CadQuery</h2>
+<p>CadQuery is an OpenCascade CAD kernel: sketches, extrusions with taper, lofts, sweeps,
+fillets, chamfers and booleans. Write functions that return shapes and reuse them:</p>
+<pre>import cadquery as cq
+
+def rod(diameter_mm, length_mm, end_round_mm=1.5):
+    """A cylinder along Z, centred, with rounded end edges."""
+    body = cq.Workplane("XY").circle(diameter_mm / 2).extrude(length_mm / 2, both=True)
+    return body.faces("&gt;Z or &lt;Z").edges().fillet(end_round_mm)</pre>
+<p>Dhorix tessellates each part (0.1 mm chord, 0.15 rad angle) and welds shared vertices.
+Dhorix uses the CadQuery vendored in the repository (<code>third_party/cadquery</code>,
+v2.8.0, Apache-2.0). Running a project needs its runtime: run
+<code>python3 scripts/setup_cadquery.py</code> in the repository (it installs OpenCascade's
+<code>cadquery-ocp</code> and CadQuery's other packages into <code>.venv-cad</code>), or set
+<code>DHORIX_CADQUERY_PYTHON</code> and <code>DHORIX_CADQUERY_PACKAGE</code>.</p>
+
+<h2>The build cache</h2>
+<p>After a run, Dhorix stores the robot and its meshes in <code>cache/build.json</code>. Its
+key covers every <code>.py</code> and <code>.obj</code> file in the project (outside
+<code>cache/</code> and <code>docs/</code>), the <code>dhorix</code> module and the
+tessellation tolerances. An unchanged project therefore opens without Python; any edit runs
+<code>project.py</code> again. The file is generated: never edit it, and delete it to force
+a rebuild.</p>
+
+<h2>Safety</h2>
+<p><code>project.py</code> is a Python program and runs on your computer when the project
+opens, like a script in CQ-editor: open only projects you trust. It runs in a separate,
+isolated Python process (<code>python -I</code>) for at most five minutes, from the project
+folder. Mesh files must lie inside the project. A project holds at most 2000 source files
+of 32 MiB each, eight folders deep.</p>
+
+<h2>Workflow</h2>
+<ol>
+<li>Start from the default project (Robot lab → <b>Default</b>, kept in <code>Documents/Dhorix/dhorix_skeleton.dhx</code>), the example in <code>examples/robots/dhorix_skeleton.dhx</code>, or export a robot: Robot lab → Parts → <b>Export .dhx project</b>, or the MCP tool <code>dpo_robot_export_dhx</code>.</li>
+<li>Edit the Python: change a mass, move a part, reshape a CadQuery function, tune a PID gain.</li>
+<li>Open the folder in the Robot lab (<b>Open folder</b>). With <b>Auto</b> on it reloads about a second after you save, keeping the pose; <b>Reload</b> does it by hand. A failed reload keeps the last good robot and shows the error with its file and line.</li>
+<li>The <b>Files</b> tab lists the Python files the project ran, in order (● recently edited, ✗ failing), and every component and part with the line that defines it. Any MCP robot tool also accepts the folder; <code>dpo_robot_validate_dhx</code> builds and checks it.</li>
+</ol>
+
+<h2>Limits</h2>
+<ul>
+<li>One robot per project.</li>
+<li>Results are quasi-static simulations: no dynamics, friction or servo compliance.</li>
+<li>Exported projects store imported meshes as OBJ files rounded to 0.001 mm.</li>
+</ul>
+</main>
+</body>
+</html>

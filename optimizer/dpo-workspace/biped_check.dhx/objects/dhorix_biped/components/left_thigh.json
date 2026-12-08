@@ -1,0 +1,33 @@
+{
+  "$schema": "../../../schemas/component.schema.json",
+  "format": "dhx",
+  "version": 1,
+  "kind": "component",
+  "description": "Left thigh",
+  "name": "left_thigh",
+  "foot": false,
+  "mass_kg": 0.05,
+  "parts": [
+    {
+      "name": "hip_cap",
+      "material": "accent_teal",
+      "origin_mm": [0, 0, 0],
+      "rotation_deg": [0, 0, 0],
+      "geometry": {
+        "type": "sphere",
+        "diameter_mm": 26
+      }
+    },
+    {
+      "name": "thigh",
+      "material": "shell_white",
+      "origin_mm": [0, 0, -24],
+      "rotation_deg": [0, 0, 0],
+      "geometry": {
+        "type": "cylinder",
+        "diameter_mm": 24,
+        "length_mm": 40
+      }
+    }
+  ]
+}

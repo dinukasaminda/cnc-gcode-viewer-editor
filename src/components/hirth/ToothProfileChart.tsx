@@ -15,7 +15,20 @@ const PAD = { l: 34, r: 8, t: 10, b: 24 };
  * Unrolled tooth profile over two pitches: lower half (grey) and the upper half
  * in its locked, phased position (amber). Shows flank contact and crest/root clearance.
  */
-export function ToothProfileChart({ params: p, derived: d }: Props) {
+export function ToothProfileChart({ params, derived }: Props) {
+  return (
+    <figure className="hirth-chart">
+      <ToothProfileSvg params={params} derived={derived} />
+      <figcaption className="muted tiny">
+        Unrolled profile over 2 pitches (θ). Grey = lower half, amber = upper half locked at phase {derived.matingPhaseDeg.toFixed(3)}°.
+        Flanks touch; the {params.tipTrim.toFixed(3)} mm gap at each crest is the crest–root clearance. Vertical scale exaggerated.
+      </figcaption>
+    </figure>
+  );
+}
+
+/** Just the SVG (also used by the image export). */
+export function ToothProfileSvg({ params: p, derived: d }: Props) {
   const { lowerPath, upperPath, yTicks, xTicks, sx, sy } = useMemo(() => {
     const P = d.pitchRad;
     const th0 = -P / 2;
@@ -47,28 +60,22 @@ export function ToothProfileChart({ params: p, derived: d }: Props) {
   const deg = (th: number) => ((th * 180) / Math.PI).toFixed(2);
 
   return (
-    <figure className="hirth-chart">
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Unrolled tooth profile of both halves in the locked position">
-        <path d={upperPath} fill="rgba(224,160,80,0.35)" stroke="#e0a050" strokeWidth="1.2" />
-        <path d={lowerPath} fill="rgba(201,211,222,0.25)" stroke="#c9d3de" strokeWidth="1.2" />
-        {yTicks.map((t) => (
-          <g key={t.label}>
-            <line x1={PAD.l} x2={W - PAD.r} y1={sy(t.z)} y2={sy(t.z)} stroke="#3a4c63" strokeDasharray="3 3" strokeWidth="0.8" />
-            <text x={PAD.l - 4} y={sy(t.z) + 3} textAnchor="end" fontSize="8" fill="#8b9bb0">
-              {t.label}
-            </text>
-          </g>
-        ))}
-        {xTicks.map((th) => (
-          <text key={th} x={sx(th)} y={H - 8} textAnchor="middle" fontSize="8" fill="#8b9bb0">
-            {deg(th)}°
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Unrolled tooth profile of both halves in the locked position">
+      <path d={upperPath} fill="rgba(224,160,80,0.35)" stroke="#e0a050" strokeWidth="1.2" />
+      <path d={lowerPath} fill="rgba(201,211,222,0.25)" stroke="#c9d3de" strokeWidth="1.2" />
+      {yTicks.map((t) => (
+        <g key={t.label}>
+          <line x1={PAD.l} x2={W - PAD.r} y1={sy(t.z)} y2={sy(t.z)} stroke="#3a4c63" strokeDasharray="3 3" strokeWidth="0.8" />
+          <text x={PAD.l - 4} y={sy(t.z) + 3} textAnchor="end" fontSize="8" fill="#8b9bb0">
+            {t.label}
           </text>
-        ))}
-      </svg>
-      <figcaption className="muted tiny">
-        Unrolled profile over 2 pitches (θ). Grey = lower half, amber = upper half locked at phase {d.matingPhaseDeg.toFixed(3)}°.
-        Flanks touch; the {p.tipTrim.toFixed(3)} mm gap at each crest is the crest–root clearance. Vertical scale exaggerated.
-      </figcaption>
-    </figure>
+        </g>
+      ))}
+      {xTicks.map((th) => (
+        <text key={th} x={sx(th)} y={H - 8} textAnchor="middle" fontSize="8" fill="#8b9bb0">
+          {deg(th)}°
+        </text>
+      ))}
+    </svg>
   );
 }

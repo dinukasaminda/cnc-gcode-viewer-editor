@@ -1,0 +1,65 @@
+{
+  "$schema": "../../schemas/rig.schema.json",
+  "format": "dhx",
+  "version": 1,
+  "kind": "rig",
+  "description": "Servo on each joint; ratings drive torque, speed and motor checks",
+  "servos": [
+    {
+      "joint": "head_yaw",
+      "mass_g": 0.0,
+      "model": "entered rating",
+      "speed_dps": 600.0,
+      "torque_nm": 0.21
+    },
+    {
+      "joint": "left_shoulder",
+      "mass_g": 0.0,
+      "model": "entered rating",
+      "speed_dps": 600.0,
+      "torque_nm": 0.21
+    },
+    {
+      "joint": "left_wrist",
+      "mass_g": 0.0,
+      "model": "entered rating",
+      "speed_dps": 600.0,
+      "torque_nm": 0.21
+    },
+    {
+      "joint": "right_shoulder",
+      "mass_g": 0.0,
+      "model": "entered rating",
+      "speed_dps": 600.0,
+      "torque_nm": 0.21
+    },
+    {
+      "joint": "right_wrist",
+      "mass_g": 0.0,
+      "model": "entered rating",
+      "speed_dps": 600.0,
+      "torque_nm": 0.21
+    },
+    {
+      "joint": "left_hip",
+      "mass_g": 0.0,
+      "model": "entered rating",
+      "speed_dps": 600.0,
+      "torque_nm": 0.21
+    },
+    {
+      "joint": "right_hip",
+      "mass_g": 0.0,
+      "model": "entered rating",
+      "speed_dps": 600.0,
+      "torque_nm": 0.21
+    },
+    {
+      "joint": "tail_yaw",
+      "mass_g": 0.0,
+      "model": "entered rating",
+      "speed_dps": 600.0,
+      "torque_nm": 0.21
+    }
+  ]
+}

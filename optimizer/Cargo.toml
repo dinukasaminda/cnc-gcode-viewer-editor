@@ -1,0 +1,37 @@
+[workspace]
+members = ["crates/dpo-core", "crates/dpo-mesh", "crates/dpo-regions", "crates/dpo-io", "crates/dpo-optimize", "crates/dpo-topology", "crates/dpo-robot", "crates/dpo-mcp", "crates/dpo-app", "crates/dpo-desktop"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.94"
+publish = false
+
+[workspace.dependencies]
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = { version = "=1.0.151", features = ["float_roundtrip"] }
+sha2 = "=0.10.9"
+thiserror = "=2.0.21"
+clap = { version = "=4.6.7", features = ["derive"] }
+tempfile = "=3.27.0"
+dpo-core = { path = "crates/dpo-core" }
+dpo-mesh = { path = "crates/dpo-mesh" }
+dpo-regions = { path = "crates/dpo-regions" }
+dpo-io = { path = "crates/dpo-io" }
+dpo-optimize = { path = "crates/dpo-optimize" }
+dpo-topology = { path = "crates/dpo-topology" }
+dpo-robot = { path = "crates/dpo-robot" }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = "warn"
+
+# The voxel solver is numerically heavy; optimize it even in development builds.
+[profile.dev.package.dpo-topology]
+opt-level = 3
+
+[profile.dev.package.dpo-robot]
+opt-level = 3

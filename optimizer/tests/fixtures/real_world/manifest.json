@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "fixtures": [
+    {
+      "id": "BM-01",
+      "folder": "bm01_wall_hook",
+      "title": "Wall hook",
+      "author": "Mathijs Van Wijk",
+      "source_url": "https://www.printables.com/model/936229-wall-hook",
+      "original_filename": "wall hook v1.stl",
+      "observed_on": "2026-11-03",
+      "license_id": "CC-BY-NC-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc/4.0/",
+      "distribution": "excluded_from_repository_and_release_bundles",
+      "cache_path": "benchmarks/cache/bm01_wall_hook/source.stl",
+      "sha256": "3c9b74364441718c54c810bfd8dde71abbd3fce938da907c5fcc1de9db7005ad",
+      "byte_length": 71584,
+      "input_units": "mm",
+      "unit_basis": "Explicit benchmark assumption: STL is unitless; physical dimensions have not been verified.",
+      "expected": {
+        "vertex_count": 713,
+        "triangle_count": 1430,
+        "dimensions_mm": [
+          38.610355377197266,
+          47.511879086494446,
+          50.0
+        ],
+        "surface_area_mm2": 5983.903312939788,
+        "volume_mm3": 14843.69898070777,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "inconsistent_winding_edges": 0,
+        "degenerate_triangles": 0,
+        "duplicate_triangles": 0
+      },
+      "expected_components": 1,
+      "build_envelope_mm": [
+        180,
+        180,
+        180
+      ],
+      "fits_after_translation_without_rotation": true,
+      "protected_feature_notes": [
+        "Wall-contact face",
+        "Screw-hole centres and diameters",
+        "Usable hook opening",
+        "Separate top/bottom plugs are not included in this single-body import fixture"
+      ],
+      "slicer_validation": "not_run",
+      "physical_validation": "not_run"
+    },
+    {
+      "id": "BM-02",
+      "folder": "bm02_remote_holder",
+      "title": "Remote Holder (Table,Wall)",
+      "author": "Minitobi26",
+      "source_url": "https://www.printables.com/model/506706-remote-holder-tablewall/files",
+      "original_filename": "Remote_HolderV1.stl",
+      "observed_on": "2026-11-03",
+      "license_id": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "distribution": "excluded_from_repository_and_release_bundles",
+      "cache_path": "benchmarks/cache/bm02_remote_holder/source.stl",
+      "sha256": "3cab6930870b7b3d80d06747be028bc42d61b8c40bae20bb8f1c654762c50ab1",
+      "byte_length": 60184,
+      "input_units": "mm",
+      "unit_basis": "Explicit benchmark assumption: STL is unitless; physical dimensions have not been verified.",
+      "expected": {
+        "vertex_count": 601,
+        "triangle_count": 1202,
+        "dimensions_mm": [
+          134.0,
+          29.5,
+          33.0
+        ],
+        "surface_area_mm2": 20154.133109880167,
+        "volume_mm3": 37309.50201629596,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "inconsistent_winding_edges": 0,
+        "degenerate_triangles": 0,
+        "duplicate_triangles": 0
+      },
+      "expected_components": 1,
+      "build_envelope_mm": [
+        180,
+        180,
+        180
+      ],
+      "fits_after_translation_without_rotation": true,
+      "protected_feature_notes": [
+        "Remote clearance",
+        "Mounting face and screw access",
+        "Upright storage interface"
+      ],
+      "slicer_validation": "not_run",
+      "physical_validation": "not_run"
+    },
+    {
+      "id": "BM-03",
+      "folder": "bm03_shelf_bracket",
+      "title": "Shelf Bracket",
+      "author": "fuchsr",
+      "source_url": "https://www.printables.com/model/49042-shelf-bracket",
+      "original_filename": "shelf_bracket.stl",
+      "observed_on": "2026-11-03",
+      "license_id": "CC-BY-NC-SA-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "distribution": "excluded_from_repository_and_release_bundles",
+      "cache_path": "benchmarks/cache/bm03_shelf_bracket/source.stl",
+      "sha256": "659ad9e4122e0b8365627da6593ff28b0b2a5bcd694ccbf2a2320e56e29cc56c",
+      "byte_length": 32284,
+      "input_units": "mm",
+      "unit_basis": "Explicit benchmark assumption: STL is unitless; physical dimensions have not been verified.",
+      "expected": {
+        "vertex_count": 316,
+        "triangle_count": 644,
+        "dimensions_mm": [
+          193.39999389648438,
+          29.199999809265137,
+          118.00000000000001
+        ],
+        "surface_area_mm2": 46651.87615007487,
+        "volume_mm3": 91919.77804779452,
+        "boundary_edges": 0,
+        "non_manifold_edges": 0,
+        "inconsistent_winding_edges": 0,
+        "degenerate_triangles": 0,
+        "duplicate_triangles": 0
+      },
+      "expected_components": 1,
+      "build_envelope_mm": [
+        180,
+        180,
+        180
+      ],
+      "fits_after_translation_without_rotation": false,
+      "protected_feature_notes": [
+        "Screw positions",
+        "Wall-contact face",
+        "Shelf bearing interface",
+        "Load rating not established; source author does not recommend heavy loads"
+      ],
+      "slicer_validation": "not_run",
+      "physical_validation": "not_run"
+    }
+  ]
+}

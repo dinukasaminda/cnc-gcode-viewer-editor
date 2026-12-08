@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "One robot: its components, joints, materials, rig, motions and PID files.",
+  "$id": "dhx:object/1",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "description": "Path to this schema, for editors.",
+      "type": "string"
+    },
+    "format": {
+      "description": "Always \"dhx\".",
+      "const": "dhx"
+    },
+    "version": {
+      "description": "Version of this file kind's layout.",
+      "maximum": 1,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "kind": {
+      "description": "One robot: its components, joints, materials, rig, motions and PID files.",
+      "const": "object"
+    },
+    "description": {
+      "description": "What this file is used for.",
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "components": {
+      "description": "Component files.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "joints": {
+      "description": "Joint files.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "materials": {
+      "description": "Material files.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "motions": {
+      "description": "Motion files.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "origin_mm": {
+      "description": "Object origin in the project frame.",
+      "items": {
+        "type": "number"
+      },
+      "maxItems": 3,
+      "minItems": 3,
+      "type": "array"
+    },
+    "pid": {
+      "description": "PID files.",
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "rig": {
+      "description": "Rig file with the servos.",
+      "type": "string"
+    },
+    "root": {
+      "description": "Component no joint moves.",
+      "type": "string"
+    }
+  },
+  "required": ["format", "version", "kind", "name", "root", "components"],
+  "title": "Dhorix object",
+  "type": "object"
+}
