@@ -1,5 +1,5 @@
 import { useMemo, useSyncExternalStore } from 'react';
-import { DEFAULT_LEG, DEFAULT_REQUIREMENTS, KNEE_DRIVES, analyzeLeg, type LegDesign, type LegRequirements } from '../../core/robotLeg/model';
+import { DEFAULT_LEG, DEFAULT_REQUIREMENTS, KNEE_DRIVES, analyzeLeg, migrateRequirements, type LegDesign, type LegRequirements } from '../../core/robotLeg/model';
 import { buildLegSheets } from '../../core/robotLeg/sheets';
 import { fusionParametersCsv, fusionParametersJson } from '../../core/robotLeg/fusion';
 import { saveFile, saveFiles } from '../../core/platform';
@@ -43,7 +43,7 @@ function initialState(): LegDesignState {
         ...saved.design,
         kneeDrive: saved.design?.kneeDrive && saved.design.kneeDrive in KNEE_DRIVES ? saved.design.kneeDrive : base.design.kneeDrive,
       },
-      requirements: { ...base.requirements, ...saved.requirements },
+      requirements: { ...base.requirements, ...migrateRequirements(saved.requirements ?? {}) },
       custom: { ...base.custom, ...saved.custom },
       servoId: saved.servoId === 'custom' || (saved.servoId && findServo(saved.servoId)) ? saved.servoId : base.servoId,
     };

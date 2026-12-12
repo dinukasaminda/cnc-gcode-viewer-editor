@@ -1,6 +1,6 @@
 import { isDesktop } from './platform';
 
-export type AppToolId = 'timelapse' | 'optimizer' | 'leg' | 'image3d' | 'perfboard' | 'simplify' | 'pcb' | 'hirth' | 'assets';
+export type AppToolId = 'timelapse' | 'optimizer' | 'leg' | 'image3d' | 'engrave' | 'perfboard' | 'simplify' | 'pcb' | 'hirth' | 'assets';
 export type AppRoute = 'home' | AppToolId;
 
 export interface AppTool {
@@ -79,6 +79,16 @@ export const APP_TOOLS: AppTool[] = [
     accent: '#3d9cf0',
   },
   {
+    id: 'engrave',
+    path: '/engrave',
+    label: '3MF Engrave',
+    short: 'ENG',
+    description: 'Cut a PNG design into a flat face or round wall of a 3MF model',
+    blurb: 'Open a 3MF, click a flat face or round wall (pots, cups, tubes) and cut a black-on-transparent PNG into it — set the depth and straight, curved or V-groove edges, then export a closed 3MF.',
+    category: '3D print',
+    accent: '#f0a050',
+  },
+  {
     id: 'simplify',
     path: '/simplify',
     label: '3MF Simplifier',
@@ -118,6 +128,7 @@ const TOOL_ALIASES: Record<string, AppToolId> = {
   '/optimizer': 'optimizer',
   '/leg': 'leg',
   '/quadruped-leg': 'leg',
+  '/3mf-engrave': 'engrave',
 };
 
 export function routeFromPath(path: string): AppRoute {

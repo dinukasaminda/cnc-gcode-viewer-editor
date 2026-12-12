@@ -4,7 +4,7 @@
  * scored with the same `analyzeLeg` checks shown in the UI, so a reported
  * optimum always passes (or is the least-failing design found).
  */
-import { analyzeLeg, type LegAnalysis, type LegDesign, type LegRequirements, type ServoSpec } from './model.ts';
+import { analyzeLeg, hasPushrod, type LegAnalysis, type LegDesign, type LegRequirements, type ServoSpec } from './model.ts';
 
 export type LegVariable =
   | 'thighMm'
@@ -16,10 +16,18 @@ export type LegVariable =
   | 'kneeServoXMm'
   | 'kneeServoZMm'
   | 'servoPulleyTeeth'
-  | 'kneePulleyTeeth';
+  | 'kneePulleyTeeth'
+  | 'bellPivotMm'
+  | 'bellInMm'
+  | 'bellOutMm'
+  | 'bellAngleDeg'
+  | 'bellRod1Mm'
+  | 'bellRod2Mm';
 
-const linkage = (d: LegDesign) => d.kneeDrive === 'linkage';
-const generalLinkage = (d: LegDesign) => d.kneeDrive === 'linkage' && !d.parallelogram;
+const linkage = (d: LegDesign) => hasPushrod(d);
+const bell = (d: LegDesign) => d.kneeDrive === 'bellcrank';
+/** Lever r2 and knee servo position are free (not locked by the parallelogram). */
+const generalLinkage = (d: LegDesign) => bell(d) || (d.kneeDrive === 'linkage' && !d.parallelogram);
 
 export const LEG_VARIABLES: {
   id: LegVariable;
@@ -33,12 +41,18 @@ export const LEG_VARIABLES: {
   { id: 'shinMm', label: 'Shin L2', unit: 'mm', applies: () => true },
   { id: 'crankMm', label: 'Crank r1', unit: 'mm', applies: linkage },
   { id: 'leverMm', label: 'Lever r2', unit: 'mm', applies: generalLinkage },
-  { id: 'couplerMm', label: 'Pushrod Lc', unit: 'mm', applies: generalLinkage },
+  { id: 'couplerMm', label: 'Pushrod Lc', unit: 'mm', applies: (d) => d.kneeDrive === 'linkage' && !d.parallelogram },
   { id: 'crankIndexDeg', label: 'Crank index γ0', unit: '°', applies: linkage },
   { id: 'kneeServoXMm', label: 'Knee servo X', unit: 'mm', applies: generalLinkage },
   { id: 'kneeServoZMm', label: 'Knee servo Z', unit: 'mm', applies: generalLinkage },
   { id: 'servoPulleyTeeth', label: 'Servo pulley', unit: 'T', applies: (d) => d.kneeDrive === 'belt', integer: true },
   { id: 'kneePulleyTeeth', label: 'Knee pulley', unit: 'T', applies: (d) => d.kneeDrive === 'belt', integer: true },
+  { id: 'bellPivotMm', label: 'Bell crank pivot', unit: 'mm', applies: bell },
+  { id: 'bellInMm', label: 'Bell input arm', unit: 'mm', applies: bell },
+  { id: 'bellOutMm', label: 'Bell output arm', unit: 'mm', applies: bell },
+  { id: 'bellAngleDeg', label: 'Bell arm angle', unit: '°', applies: bell },
+  { id: 'bellRod1Mm', label: 'Upper rod', unit: 'mm', applies: bell },
+  { id: 'bellRod2Mm', label: 'Lower rod', unit: 'mm', applies: bell },
 ];
 
 export interface VariableRange {
@@ -67,6 +81,12 @@ export const DEFAULT_RANGES: Record<LegVariable, VariableRange> = {
   kneeServoZMm: { free: false, min: -30, max: 30 },
   servoPulleyTeeth: { free: true, min: 16, max: 40 },
   kneePulleyTeeth: { free: true, min: 16, max: 60 },
+  bellPivotMm: { free: false, min: 35, max: 75 },
+  bellInMm: { free: true, min: 15, max: 35 },
+  bellOutMm: { free: true, min: 15, max: 35 },
+  bellAngleDeg: { free: true, min: 130, max: 190 },
+  bellRod1Mm: { free: true, min: 40, max: 75 },
+  bellRod2Mm: { free: true, min: 40, max: 75 },
 };
 
 export interface LegOptimizeRequest {
@@ -107,13 +127,13 @@ export function score(a: LegAnalysis, objective: LegObjective): number {
   let penalty = 0;
   for (const c of a.checks) if (c.level === 'fail') penalty += 1000;
   // Graded pressure toward feasibility so the search can climb out of failures.
-  penalty += Math.max(0, a.kneeSpanDeg - a.servo.safeDeg) * 10;
+  penalty += Math.max(0, a.kneeSpanDeg - a.kneeTravelLimitDeg) * 10;
   penalty += Math.max(0, r.muMinDeg - a.sweep.muMin) * 10 + Math.max(0, a.sweep.muMax - r.muMaxDeg) * 10;
   penalty += a.sweep.failures * 50;
   const peak = Math.max(a.hipRequiredKgCm, a.kneeRequiredKgCm) / a.servo.stallKgCm;
   // Belt and direct drives have no toggle position, so no transmission-angle term.
   const mu = Number.isFinite(a.sweep.muMin) ? Math.max(Math.abs(90 - a.sweep.muMin), Math.abs(a.sweep.muMax - 90)) / 90 : 0;
-  const travel = a.kneeSpanDeg / a.servo.safeDeg;
+  const travel = a.kneeSpanDeg / a.kneeTravelLimitDeg;
   const inertia = a.inertia.hipKgCm2 / 10;
   const main = objective === 'torque' ? peak : objective === 'transmission' ? mu : objective === 'travel' ? travel : inertia;
   const value = Number.isFinite(main) ? main : 100;

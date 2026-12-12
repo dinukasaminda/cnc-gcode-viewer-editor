@@ -6,7 +6,7 @@
  *   q_h = −90° − θ2,  q_k = −φ,  servo crank from +X = −90° − α,  δ = 90° + γ0.
  * Pure numbers (teeth, ratios, η, SF) use an empty unit.
  */
-import { KGF_N, type LegAnalysis } from './model.ts';
+import { KGF_N, plateAngleDeg, type LegAnalysis } from './model.ts';
 
 export interface FusionParameter {
   name: string;
@@ -28,6 +28,9 @@ export function fusionParameters(a: LegAnalysis): FusionParameter[] {
   // Leg, body and actuator
   p('L_1', 'mm', d.thighMm, 'Hip-to-knee distance');
   p('L_2', 'mm', d.shinMm, 'Knee-to-foot distance');
+  p('hip_servo_range', 'deg', r.hipServoRangeDeg, 'Hip servo rotation limit about its centre (±half)');
+  p('knee_servo_range', 'deg', r.kneeServoRangeDeg, 'Knee servo rotation limit about its centre (±half)');
+  if (r.legDof === 3) p('roll_servo_range', 'deg', r.rollServoRangeDeg, 'Roll servo rotation limit about its centre (±half)');
   p('q_h_min', 'deg', -90 - r.hipMaxDeg, 'Hip angle limit from +X (designer θ2 max)');
   p('q_h_max', 'deg', -90 - r.hipMinDeg, 'Hip angle limit from +X (designer θ2 min)');
   p('q_k_min', 'deg', -r.kneeBendMaxDeg, 'Knee angle relative to thigh (designer φ max, knee-back)');
@@ -56,6 +59,19 @@ export function fusionParameters(a: LegAnalysis): FusionParameter[] {
     p('b', 'mm', d.parallelogram ? 'L_1' : d.couplerMm, 'Connecting rod hole-centre distance');
     p('r', 'mm', d.parallelogram ? 'a' : d.leverMm, 'Knee rocker length');
     p('delta', 'deg', 90 + d.crankIndexDeg, 'Rocker-to-shin angular offset (90° + γ0)');
+  } else if (d.kneeDrive === 'bellcrank') {
+    p('s_x', 'mm', d.kneeServoXMm, 'Knee servo pivot X relative to the hip');
+    p('s_z', 'mm', d.kneeServoZMm, 'Knee servo pivot Z relative to the hip');
+    p('a', 'mm', d.crankMm, 'Input crank length');
+    p('bell_pivot', 'mm', d.bellPivotMm, 'Bell crank pivot from the hip, along the thigh');
+    p('bell_pivot_offset', 'mm', d.bellPivotOffsetMm, 'Bell crank pivot square to the thigh (+ forward)');
+    p('bell_in', 'mm', d.bellInMm, 'Bell crank input arm (upper rod)');
+    p('bell_out', 'mm', d.bellOutMm, 'Bell crank output arm (lower rod)');
+    p('bell_angle', 'deg', d.bellAngleDeg, 'Angle from the output arm to the input arm');
+    p('b1', 'mm', d.bellRod1Mm, 'Upper rod hole-centre distance (crank → bell crank)');
+    p('b2', 'mm', d.bellRod2Mm, 'Lower rod hole-centre distance (bell crank → shin lever)');
+    p('r', 'mm', d.leverMm, 'Knee rocker length');
+    p('delta', 'deg', 90 + d.crankIndexDeg, 'Rocker-to-shin angular offset (90° + γ0)');
   } else if (d.kneeDrive === 'belt' && a.belt) {
     if (d.beltKind === 'cable') {
       p('drum_servo_radius', 'mm', d.servoDrumRadiusMm, 'Cable drum radius on the hip axis');
@@ -72,10 +88,36 @@ export function fusionParameters(a: LegAnalysis): FusionParameter[] {
     p('belt_center', 'mm', 'L_1', 'Pulley centre distance (hip axis to knee)');
     p('drive_ratio', '', a.belt.ratio, 'i = R_knee / R_servo');
   }
+  p('knee_servo_inboard', '', d.kneeServoSide === 'inboard' ? 1 : 0, '1 = knee servo on the chassis side next to the hip servo');
+  if (a.transfer) {
+    const t = a.transfer;
+    if (t.kind === 'gears') {
+      p('knee_gear_module', 'mm', t.module, 'Spur gear module (1:1 pair, 20° pressure angle)');
+      p('knee_gear_teeth', '', t.teeth, 'Teeth on each gear');
+      p('knee_gear_face', 'mm', t.faceMm, 'Gear face width');
+      p('knee_gear_center', 'mm', 'knee_gear_module * knee_gear_teeth', 'Hip axis to knee servo shaft');
+    } else {
+      if (t.kind === 'plate') {
+        p('knee_plate', '', 1, 'Triangle plate on the hip-axis hub: pushrod pin at a, link pin at knee_bar_lever');
+        p('knee_plate_angle', 'deg', plateAngleDeg(t), 'Angle between the plate pushrod arm and its link arm');
+      }
+      p('knee_bar_count', '', t.bars, t.kind === 'plate' ? 'One link from the knee servo horn to the triangle plate' : 'Parallel bars (2 = double lever, one bar each side of the line of centres)');
+      p('knee_bar_lever', 'mm', t.armMm, 'Lever length on the knee servo and on the hub (equal)');
+      p('knee_gear_center', 'mm', t.centreMm, 'Hip axis to knee servo shaft = bar hole-centre length');
+      p('knee_bar_length', 'mm', 'knee_gear_center', 'Bar hole-centre distance (parallelogram)');
+      p('knee_bar_phase', 'deg', -t.phaseDeg, 'Hub lever angle relative to the knee crank (Q1 convention)');
+    }
+    p('knee_servo_orbit', 'deg', t.orbitDeg, 'Knee servo position around the hip axis (from +X, CCW)');
+    p('knee_servo_x', 'mm', 'knee_gear_center * cos(knee_servo_orbit)', 'Knee servo shaft X from the hip');
+    p('knee_servo_z', 'mm', 'knee_gear_center * sin(knee_servo_orbit)', 'Knee servo shaft Z from the hip');
+  }
   p('alpha_min', 'deg', -90 - a.sweep.alphaMax, 'Knee servo output rotation (from +X)');
   p('alpha_max', 'deg', -90 - a.sweep.alphaMin, 'Knee servo output rotation (from +X)');
   p('pivot_pin_diameter', 'mm', d.pinDiameterMm, 'Pivot pin diameter');
   p('pivot_pin_contact', 'mm', d.pinContactMm, 'Printed bearing length per pin');
+  if ((d.kneeDrive === 'linkage' || d.kneeDrive === 'bellcrank') && d.kneeLeverShape === 'triangle') {
+    p('knee_plate_web', 'mm', d.kneeLeverWebMm, 'Triangle shin lever: third corner down the shin from the knee pin');
+  }
   p('rod_offset', 'mm', d.linkageOffsetMm, 'Lateral spacing from thigh to rod / belt / knee servo');
 
   // Mass, torque and performance

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent, type FocusEvent } from 'react';
+import { useEffect, useState, type ChangeEvent, type FocusEvent } from 'react';
 import { formatNum, roundMm } from '../core/format';
 
 interface Props {
@@ -16,7 +16,8 @@ interface Props {
 
 /**
  * Number field that does not reformat on every keystroke (avoids cursor jumping
- * to the end). Formats to 3 decimals only when blurred / unfocused.
+ * to the end). Formats to 3 decimals only when blurred / unfocused. The mouse
+ * wheel never changes the value (it scrolls the panel); type a value instead.
  */
 export function NumberInput({
   value,
@@ -31,33 +32,10 @@ export function NumberInput({
 }: Props) {
   const [focused, setFocused] = useState(false);
   const [text, setText] = useState(() => formatNum(value, decimals));
-  const inputRef = useRef<HTMLInputElement>(null);
-  const valueRef = useRef(value);
-  const onChangeRef = useRef(onChange);
-  valueRef.current = value;
-  onChangeRef.current = onChange;
 
   useEffect(() => {
     if (!focused) setText(formatNum(value, decimals));
   }, [value, focused, decimals]);
-
-  useEffect(() => {
-    const el = inputRef.current;
-    if (!el) return;
-    const onWheel = (e: WheelEvent) => {
-      if (el.disabled) return;
-      e.preventDefault();
-      const stepNum = typeof step === 'string' ? parseFloat(step) : step;
-      const delta = (Number.isFinite(stepNum) && stepNum > 0 ? stepNum : 1) * (e.deltaY < 0 ? 1 : -1);
-      let next = roundMm(valueRef.current + delta);
-      if (min != null) next = Math.max(min, next);
-      if (max != null) next = Math.min(max, next);
-      onChangeRef.current(next);
-      setText(formatNum(next, decimals));
-    };
-    el.addEventListener('wheel', onWheel, { passive: false });
-    return () => el.removeEventListener('wheel', onWheel);
-  }, [step, min, max, decimals]);
 
   const commit = (raw: string) => {
     const parsed = parseFloat(raw);
@@ -96,12 +74,11 @@ export function NumberInput({
 
   return (
     <input
-      ref={inputRef}
       type="text"
       inputMode="decimal"
       className={className}
       disabled={disabled}
-      title={title ?? 'Scroll to change'}
+      title={title}
       step={step}
       min={min}
       max={max}

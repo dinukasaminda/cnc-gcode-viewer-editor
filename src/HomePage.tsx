@@ -78,6 +78,16 @@ function ToolGlyph({ id }: { id: AppToolId }) {
           <circle cx="14" cy="18" r="3" fill="currentColor" />
         </svg>
       );
+    case 'engrave':
+      return (
+        <svg viewBox="0 0 48 48" aria-hidden="true">
+          <path d="M6 30l18-10 18 10-18 10z" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" />
+          <path d="M6 30v4l18 10 18-10v-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" />
+          <path d="M17 29l7-4 7 4-7 4z" fill="currentColor" opacity="0.55" />
+          <path d="M33 4l-6 15" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+          <path d="M27 19l-1.5 4 3.5-2.5" fill="currentColor" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+        </svg>
+      );
     case 'simplify':
       return (
         <svg viewBox="0 0 48 48" aria-hidden="true">
@@ -119,6 +129,7 @@ export default function HomePage({ onOpen }: Props) {
             key={t.id}
             type="button"
             className="home-card"
+            title={t.blurb}
             style={{ ['--card-accent' as string]: t.accent }}
             onClick={() => onOpen(t.id)}
           >

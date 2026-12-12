@@ -10,7 +10,18 @@
  */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { driveRadii, poseFromAngles, type LegAnalysis, type LegPose, type Vec2 } from './model.ts';
+import {
+  KNEE_BAR_WIDTH_MM,
+  dir,
+  driveRadii,
+  hasPushrod,
+  hubBossRadius,
+  poseFromAngles,
+  type LegAnalysis,
+  type LegPose,
+  type ServoWindow,
+  type Vec2,
+} from './model.ts';
 
 export interface LegPart3D {
   id: string;
@@ -25,13 +36,27 @@ export const LEG_3D_COLORS = {
   kneeServo: 0x0b6e8a,
   drive: 0xc46a00,
   crank: 0xe08a1e,
+  bars: 0x7a4fc9,
   foot: 0x3a3f46,
   pin: 0x8a929c,
   chassis: 0xb9c2cc,
+  hipLimit: 0x4dabf7,
+  kneeLimit: 0x22b8cf,
+  rollLimit: 0xcc5de8,
+  travelUsed: 0x2f9e44,
+  travelOver: 0xe03131,
 } as const;
 
+export interface Leg3DOptions {
+  /** Draw each servo's rotation limit as an arc, with the travel the leg uses on it. */
+  servoLimits?: boolean;
+}
+
+/** Pitch angle (dir() convention: 0 = down, +90 = back) of a leg-plane vector. */
+const pitchOf = (v: Vec2) => (Math.atan2(-v[0], -v[1]) * 180) / Math.PI;
+
 /** Builds the leg at a pose (θ2 hip pitch, θ3 shin world angle). */
-export function buildLeg3D(a: LegAnalysis, theta2: number, theta3: number): LegPart3D[] {
+export function buildLeg3D(a: LegAnalysis, theta2: number, theta3: number, opts: Leg3DOptions = {}): LegPart3D[] {
   const d = a.effective;
   const sv = a.servo;
   const pose: LegPose = poseFromAngles(a.design, theta2, theta3);
@@ -48,9 +73,11 @@ export function buildLeg3D(a: LegAnalysis, theta2: number, theta3: number): LegP
   const tr = a.transfer;
   const shinZ = inboard ? W + 1.5 : -(W + 1.5);
   const driveZ = ds * Math.max(d.linkageOffsetMm, W / 2 + 3);
-  // Inboard: gear plane behind the drive plane, both servo faces behind that on the chassis.
-  const gearZ = tr ? driveZ - 4 - tr.faceMm / 2 : driveZ;
-  const faceIn = tr ? gearZ - tr.faceMm / 2 - 1 : driveZ - 4;
+  // Inboard: gear (or bar) plane behind the drive plane, both servo faces behind that on the chassis.
+  const bars = tr?.kind === 'bars';
+  const gearZ = tr ? (bars ? driveZ - 4 : driveZ - 4 - tr.faceMm / 2) : driveZ;
+  // Bars: one double lever plane, bars just inboard of it (both bars on opposite sides of the line of centres).
+  const faceIn = tr ? (bars ? gearZ - 5 : gearZ - tr.faceMm / 2 - 1) : driveZ - 4;
 
   const groups = new Map<string, { label: string; color: number; geos: THREE.BufferGeometry[] }>();
   const add = (id: string, label: string, color: number, g: THREE.BufferGeometry) => {
@@ -75,6 +102,13 @@ export function buildLeg3D(a: LegAnalysis, theta2: number, theta3: number): LegP
     g.rotateX(Math.PI / 2);
     const c = at(p, z);
     g.translate(c.x, c.y, z);
+    return g;
+  };
+  /** Flat plate through leg-plane corners (rounded by pin bosses elsewhere), `thick` along Z. */
+  const prism = (pts: Vec2[], z: number, thick: number) => {
+    const shape = new THREE.Shape(pts.map((p) => new THREE.Vector2(p[0], p[1] + ground)));
+    const g = new THREE.ExtrudeGeometry(shape, { depth: thick, bevelEnabled: false });
+    g.translate(0, 0, z - thick / 2);
     return g;
   };
   /** Spur gear (pitch radius m·z / 2) along Z at a point, rotated by `rot` rad. */
@@ -161,7 +195,37 @@ export function buildLeg3D(a: LegAnalysis, theta2: number, theta3: number): LegP
   }
   /** Knee servo on the chassis side: gear-driven hub (C / D) or offset pivot (B). */
   const inboardKneeServo = (pivot: Vec2) => {
-    if (tr) {
+    if (tr && tr.kind !== 'gears') {
+      const plateKind = tr.kind === 'plate';
+      const label = `Knee servo (inboard, ${plateKind ? 'link to triangle plate' : tr.bars === 2 ? '2 bars' : 'bar'} 1:1)`;
+      servo('kneeServo', label, LEG_3D_COLORS.kneeServo, tr.servoAt, d.kneeServoBodyDeg, faceIn, -1);
+      // Double lever on the hub and on the servo: tips 180° apart, one bar each side
+      // of the line of centres, so no bar ever passes the hip axis or the servo shaft.
+      const t = (((pose.alpha ?? 0) + tr.phaseDeg) * Math.PI) / 180;
+      const u: Vec2 = [-Math.sin(t) * tr.armMm, -Math.cos(t) * tr.armMm];
+      const ends: Vec2[] = tr.bars === 2 ? [u, [-u[0], -u[1]]] : [u];
+      const hubR = hubBossRadius(sv);
+      const tipsOf = (c: Vec2) => ends.map((v) => [c[0] + v[0], c[1] + v[1]] as Vec2);
+      const hubTips = tipsOf(pose.hip);
+      const servoTips = tipsOf(tr.servoAt);
+      for (let k = 0; k < ends.length; k++) {
+        if (plateKind && pose.crankTip) {
+          // Triangle plate on the hip axis: hub, link pin and pushrod pin in one part.
+          add('crank', 'Knee hub & triangle plate', LEG_3D_COLORS.crank, prism([pose.hip, hubTips[k], pose.crankTip], gearZ, 3));
+          add('crank', 'Knee hub & triangle plate', LEG_3D_COLORS.crank, disc(pose.crankTip, (gearZ + driveZ) / 2, 3, Math.abs(driveZ - gearZ) + 3));
+        } else {
+          add('crank', 'Knee hub & levers', LEG_3D_COLORS.crank, bar(pose.hip, hubTips[k], gearZ, 6, 3));
+        }
+        add('kneeServo', label, LEG_3D_COLORS.kneeServo, bar(tr.servoAt, servoTips[k], gearZ, 6, 3));
+        add('kneeBars', plateKind ? 'Knee servo link' : 'Knee servo bars', LEG_3D_COLORS.bars, bar(hubTips[k], servoTips[k], gearZ - 2.75, KNEE_BAR_WIDTH_MM, 2.5));
+        add('pins', 'Pins', LEG_3D_COLORS.pin, disc(hubTips[k], gearZ - 1.4, pin / 2 + 0.6, 6, 12));
+        add('pins', 'Pins', LEG_3D_COLORS.pin, disc(servoTips[k], gearZ - 1.4, pin / 2 + 0.6, 6, 12));
+      }
+      add('crank', 'Knee hub & levers', LEG_3D_COLORS.crank, disc(pose.hip, gearZ, hubR, 3));
+      add('kneeServo', label, LEG_3D_COLORS.kneeServo, disc(tr.servoAt, gearZ, 4.5, 3));
+      // Hub (bearing on the hip axis) from the lever plane to the drive plane.
+      add('crank', 'Knee hub & levers', LEG_3D_COLORS.crank, rod(at(pose.hip, gearZ), at(pose.hip, driveZ), hubR));
+    } else if (tr) {
       const label = 'Knee servo (inboard, gear 1:1)';
       servo('kneeServo', label, LEG_3D_COLORS.kneeServo, tr.servoAt, d.kneeServoBodyDeg, faceIn, -1);
       const hubRot = ((-90 - (pose.alpha ?? 0)) * Math.PI) / 180;
@@ -189,7 +253,7 @@ export function buildLeg3D(a: LegAnalysis, theta2: number, theta3: number): LegP
   // Knee pin through thigh and shin.
   add('pins', 'Pins', LEG_3D_COLORS.pin, disc(pose.knee, (thighZ + shinZ) / 2, pin / 2, W * 2 + 4, 12));
 
-  if (d.kneeDrive === 'linkage' && pose.crankTip) {
+  if (hasPushrod(d) && pose.crankTip) {
     const pivot = pose.crankPivot;
     const crankZ = driveZ;
     // Outboard: knee servo beyond the drive plane, output face towards the leg.
@@ -200,10 +264,28 @@ export function buildLeg3D(a: LegAnalysis, theta2: number, theta3: number): LegP
     // Rocker fixed to the shin, in the drive plane (next to the leg).
     const rockerZ = crankZ - ds * 3.5;
     const rodZ = crankZ - ds * 1.75;
-    add('drive', 'Rod & rocker', LEG_3D_COLORS.drive, bar(pose.knee, pose.leverTip, rockerZ, 6, 3));
-    add('drive', 'Rod & rocker', LEG_3D_COLORS.drive, rod(at(pose.crankTip, rodZ), at(pose.leverTip, rodZ), 1.6));
-    add('pins', 'Pins', LEG_3D_COLORS.pin, disc(pose.crankTip, rodZ, pin / 2 + 0.6, 7.5, 12));
-    add('pins', 'Pins', LEG_3D_COLORS.pin, disc(pose.leverTip, rodZ, pin / 2 + 0.6, 7.5, 12));
+    const b = pose.bell;
+    const driveLabel = b ? 'Bell crank, rods & rocker' : 'Rod & rocker';
+    if (d.kneeLeverShape === 'triangle') {
+      const web: Vec2 = [pose.knee[0] + dir(pose.theta3)[0] * d.kneeLeverWebMm, pose.knee[1] + dir(pose.theta3)[1] * d.kneeLeverWebMm];
+      add('drive', driveLabel, LEG_3D_COLORS.drive, prism([pose.knee, pose.leverTip, web], rockerZ, 3));
+      add('drive', driveLabel, LEG_3D_COLORS.drive, disc(web, rockerZ, 3, 3));
+    } else {
+      add('drive', driveLabel, LEG_3D_COLORS.drive, bar(pose.knee, pose.leverTip, rockerZ, 6, 3));
+    }
+    if (b) {
+      // Bell crank on a pin through the thigh: triangle plate, upper and lower rods.
+      add('drive', driveLabel, LEG_3D_COLORS.drive, prism([b.pivot, b.inTip, b.outTip], rockerZ, 3));
+      for (const p of [b.pivot, b.inTip, b.outTip]) add('drive', driveLabel, LEG_3D_COLORS.drive, disc(p, rockerZ, 3.5, 3));
+      add('pins', 'Pins', LEG_3D_COLORS.pin, disc(b.pivot, (thighZ + rockerZ) / 2, pin / 2, Math.abs(rockerZ - thighZ) + W, 12));
+      add('drive', driveLabel, LEG_3D_COLORS.drive, rod(at(pose.crankTip, rodZ), at(b.inTip, rodZ), 1.6));
+      add('drive', driveLabel, LEG_3D_COLORS.drive, rod(at(b.outTip, rodZ), at(pose.leverTip, rodZ), 1.6));
+      for (const p of [pose.crankTip, b.inTip, b.outTip, pose.leverTip]) add('pins', 'Pins', LEG_3D_COLORS.pin, disc(p, rodZ, pin / 2 + 0.6, 7.5, 12));
+    } else {
+      add('drive', driveLabel, LEG_3D_COLORS.drive, rod(at(pose.crankTip, rodZ), at(pose.leverTip, rodZ), 1.6));
+      add('pins', 'Pins', LEG_3D_COLORS.pin, disc(pose.crankTip, rodZ, pin / 2 + 0.6, 7.5, 12));
+      add('pins', 'Pins', LEG_3D_COLORS.pin, disc(pose.leverTip, rodZ, pin / 2 + 0.6, 7.5, 12));
+    }
   } else if (d.kneeDrive === 'belt') {
     const [rs, rk] = driveRadii(d);
     const bw = d.beltKind === 'cable' ? 1.2 : Math.max(2, d.beltWidthMm);
@@ -240,6 +322,76 @@ export function buildLeg3D(a: LegAnalysis, theta2: number, theta3: number): LegP
     // Servo on the thigh at the knee, body back up the thigh, horn on the shin.
     const back = (Math.atan2(pose.hip[1] - pose.knee[1], pose.hip[0] - pose.knee[0]) * 180) / Math.PI;
     servo('kneeServo', 'Knee servo (on thigh)', LEG_3D_COLORS.kneeServo, pose.knee, back, thighZ + W / 2 + 1 + sv.shaft.heightAboveBodyMm, 1);
+  }
+
+  if (opts.servoLimits !== false) servoLimitArcs();
+
+  /** Tube along an arc about c in a plane: `pt(deg, r)` gives the 3D point at an angle. */
+  function arcTube(pt: (deg: number, r: number) => THREE.Vector3, r: number, a0: number, a1: number, tube: number) {
+    const n = Math.max(6, Math.ceil(Math.abs(a1 - a0) / 3));
+    const pts = Array.from({ length: n + 1 }, (_, i) => pt(a0 + ((a1 - a0) * i) / n, r));
+    return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), n * 2, tube, 6, false);
+  }
+  /**
+   * One servo: its allowed window (thin arc with end ticks) and the travel the
+   * leg needs (thick arc, red past the limit). `map` turns a servo angle into
+   * the drawing angle used by `pt`.
+   */
+  function servoArc(id: string, name: string, color: number, pt: (deg: number, r: number) => THREE.Vector3, r: number, w: ServoWindow, map: (deg: number) => number) {
+    const lo = w.centerDeg - w.limitDeg / 2;
+    const hi = w.centerDeg + w.limitDeg / 2;
+    const label = `${name} servo limit ±${(w.limitDeg / 2).toFixed(0)}° (uses ${(w.maxDeg - w.minDeg).toFixed(0)}°)`;
+    // Limit arc inside, used travel just outside it, so both stay visible.
+    const ru = r + 3.5;
+    add(id, label, color, arcTube(pt, r, map(lo), map(hi), 1.1));
+    for (const e of [lo, hi]) add(id, label, color, rod(pt(map(e), r - 5), pt(map(e), ru + 4), 1.1));
+    // Horn centre (servo neutral).
+    add(id, label, color, rod(pt(map(w.centerDeg), r - 3), pt(map(w.centerDeg), r + 1.5), 0.8));
+    const inLo = Math.max(lo, w.minDeg);
+    const inHi = Math.min(hi, w.maxDeg);
+    if (inHi > inLo) add('travelUsed', 'Servo travel used', LEG_3D_COLORS.travelUsed, arcTube(pt, ru, map(inLo), map(inHi), 1.4));
+    const over: [number, number][] = [];
+    if (w.minDeg < lo - 0.05) over.push([w.minDeg, Math.min(lo, w.maxDeg)]);
+    if (w.maxDeg > hi + 0.05) over.push([Math.max(hi, w.minDeg), w.maxDeg]);
+    for (const [o0, o1] of over) add('travelOver', 'Travel past a servo limit', LEG_3D_COLORS.travelOver, arcTube(pt, ru, map(o0), map(o1), 1.6));
+  }
+  function servoLimitArcs() {
+    const sw = a.servoWindows;
+    const inPlane = (c: Vec2, z: number) => (deg: number, r: number) => {
+      const v = dir(deg);
+      return at([c[0] + v[0] * r, c[1] + v[1] * r], z);
+    };
+    const id = (deg: number) => deg;
+    // Hip: θ2 is the thigh direction, servo on the chassis at the hip axis.
+    const hipR = Math.min(70, Math.max(30, d.thighMm * 0.5));
+    servoArc('hipLimit', 'Hip', LEG_3D_COLORS.hipLimit, inPlane(pose.hip, thighZ + W / 2 + 1.5), hipR, sw.hip, id);
+    // Knee: the servo angle α in the frame of the part it turns.
+    const kw = sw.knee;
+    if (kw) {
+      const kz = (tr ? gearZ : driveZ) + ds * 2;
+      let knee: { c: Vec2; r: number; map: (deg: number) => number; z: number } | null = null;
+      if (tr && tr.kind !== 'gears') knee = { c: tr.servoAt, r: tr.armMm + 6, map: (x) => x + tr.phaseDeg, z: kz };
+      else if (tr) {
+        // Servo gear turns the other way to the hub; centre of the window points away from the hip.
+        const away = pitchOf([tr.servoAt[0] - pose.hip[0], tr.servoAt[1] - pose.hip[1]]);
+        knee = { c: tr.servoAt, r: tr.centreMm / 2 + tr.module + 5, map: (x) => away + kw.centerDeg - x, z: kz };
+      } else if (d.kneeDrive === 'direct') knee = { c: pose.knee, r: 18, map: (x) => pose.theta2 + x, z: thighZ + W / 2 + 1.5 };
+      else if (d.kneeDrive === 'belt') knee = { c: pose.hip, r: driveRadii(d)[0] + 8, map: id, z: kz };
+      else if (hasPushrod(d)) knee = { c: pose.crankPivot, r: d.crankMm + 6, map: id, z: kz };
+      if (knee) servoArc('kneeLimit', 'Knee', LEG_3D_COLORS.kneeLimit, inPlane(knee.c, knee.z), knee.r, kw, knee.map);
+    }
+    // Roll (3-DOF): about an X axis inboard of the leg plane, 0 = leg straight down, + = foot outboard.
+    const rw = sw.roll;
+    if (rw) {
+      const axisZ = -d.hipRollOffsetMm;
+      const hip3 = at(pose.hip, 0);
+      const pt = (deg: number, r: number) => {
+        const t = (deg * Math.PI) / 180;
+        return new THREE.Vector3(hip3.x, hip3.y - r * Math.cos(t), axisZ + r * Math.sin(t));
+      };
+      servoArc('rollLimit', 'Roll', LEG_3D_COLORS.rollLimit, pt, Math.min(45, Math.max(22, d.hipRollOffsetMm + 15)), rw, id);
+      add('rollLimit', 'Roll axis', LEG_3D_COLORS.rollLimit, rod(new THREE.Vector3(hip3.x - 25, hip3.y, axisZ), new THREE.Vector3(hip3.x + 25, hip3.y, axisZ), 0.8));
+    }
   }
 
   return [...groups.entries()].map(([id, e]) => ({

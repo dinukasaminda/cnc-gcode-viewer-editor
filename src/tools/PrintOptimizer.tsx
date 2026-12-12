@@ -20,6 +20,7 @@ import {
   LegControls,
   LegDrawingView,
   LegExportDialog,
+  GaitExportDialog,
   LegOptimizeDialog,
   LegResults,
 } from '../components/optimizer/LegDesigner';
@@ -91,7 +92,7 @@ export default function PrintOptimizer() {
   const [category, setCategory] = useState<OptCategory>(desktop ? 'orientation' : 'leg');
   const leg = useLegDesign();
   const [sheetIndex, setSheetIndex] = useState(0);
-  const [legDialog, setLegDialog] = useState<'optimize' | 'export' | 'servo' | null>(null);
+  const [legDialog, setLegDialog] = useState<'optimize' | 'export' | 'servo' | 'gait' | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [status, setStatus] = useState(
     desktop ? 'Open an STL, OBJ or 3MF model to start.' : 'Robot leg designer — model tools need the desktop app.'
@@ -689,6 +690,9 @@ export default function PrintOptimizer() {
                 >
                   Fusion 360 parameters (CSV / JSON)…
                 </button>
+                <button type="button" className="wide" onClick={() => setLegDialog('gait')}>
+                  Gait servo angles (Arduino .h / CSV / JSON)…
+                </button>
               </section>
               <section>
                 <h2>Reports &amp; project</h2>
@@ -824,6 +828,16 @@ export default function PrintOptimizer() {
             leg.setDesign(design);
             setLegDialog(null);
             setStatus(summary);
+          }}
+        />
+      )}
+      {legDialog === 'gait' && (
+        <GaitExportDialog
+          leg={leg}
+          onCancel={() => setLegDialog(null)}
+          onDone={(message) => {
+            setLegDialog(null);
+            setStatus(message);
           }}
         />
       )}

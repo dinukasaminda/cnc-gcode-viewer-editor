@@ -23,6 +23,8 @@ export interface PartClickEvent {
 export interface SurfaceHitEvent {
   partId: string;
   point: { x: number; y: number; z: number };
+  /** World-space normal of the triangle that was hit. */
+  normal?: { x: number; y: number; z: number };
   shiftKey: boolean;
   metaKey: boolean;
   ctrlKey: boolean;
@@ -54,6 +56,28 @@ export interface PartDragEvent {
   point: MeasurePoint;
 }
 
+/** Left-button drag reported as a cursor ray (the app intersects its own surface). */
+export interface SurfaceDragEvent {
+  /** hover: no button down (return a CSS cursor to claim the pointer); start: return true to take the drag. */
+  phase: 'hover' | 'start' | 'move' | 'end';
+  origin: MeasurePoint;
+  /** Unit direction of the cursor ray. */
+  dir: MeasurePoint;
+  /** Size of one screen pixel at distance 1 along the ray (multiply by the hit distance). */
+  pixelAngle: number;
+  shiftKey: boolean;
+  altKey: boolean;
+}
+
+/** Viewer-only polyline drawn on top of the model (not picked, not exported). */
+export interface ViewerGuide {
+  points: MeasurePoint[];
+  color: number;
+  closed?: boolean;
+  /** Draw a screen-size square handle at every point instead of a line. */
+  handles?: boolean;
+}
+
 export interface MeshViewer3DProps {
   parts: ViewerPart[];
   wireframe?: boolean;
@@ -72,6 +96,8 @@ export interface MeshViewer3DProps {
   reference?: 'none' | 'a4';
   onPartClick?: (ev: PartClickEvent) => void;
   onSurfaceHit?: (ev: SurfaceHitEvent) => void;
+  /** Left click (no drag) on a part reports `onSurfaceHit` even when not measuring. */
+  surfaceClick?: boolean;
   onSurfaceMove?: (ev: SurfaceHitEvent | null) => void;
   /** Drag an existing measure cross onto a new surface point. */
   onMeasurePointMove?: (index: number, point: MeasurePoint) => void;
@@ -82,7 +108,13 @@ export interface MeshViewer3DProps {
   onPartDrag?: (ev: PartDragEvent) => void;
   /** Filled with a function that captures an orthographic TOP PNG (data URL). */
   captureTopViewRef?: MutableRefObject<(() => string | null) | null>;
+  /** Hand editing: hover / drag with the left button reported as rays (see SurfaceDragEvent). */
+  onSurfaceDrag?: (ev: SurfaceDragEvent) => boolean | string | void;
+  /** Lines and handles drawn on top of the model. */
+  guides?: ViewerGuide[];
 }
+
+const EMPTY_GUIDES: ViewerGuide[] = [];
 
 const EMPTY_OVERLAYS: MeasureOverlayLine[] = [];
 
@@ -328,12 +360,15 @@ export function MeshViewer3D({
   reference = 'none',
   onPartClick,
   onSurfaceHit,
+  surfaceClick = false,
   onSurfaceMove,
   onMeasurePointMove,
   dragPartIds,
   dragPlaneNormal,
   onPartDrag,
   captureTopViewRef,
+  onSurfaceDrag,
+  guides = EMPTY_GUIDES,
 }: MeshViewer3DProps) {
   const shellRef = useRef<HTMLDivElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
@@ -341,6 +376,8 @@ export function MeshViewer3D({
   onPartClickRef.current = onPartClick;
   const onSurfaceHitRef = useRef(onSurfaceHit);
   onSurfaceHitRef.current = onSurfaceHit;
+  const surfaceClickRef = useRef(surfaceClick);
+  surfaceClickRef.current = surfaceClick;
   const onSurfaceMoveRef = useRef(onSurfaceMove);
   onSurfaceMoveRef.current = onSurfaceMove;
   const pickEnabledRef = useRef(pickEnabled);
@@ -355,6 +392,8 @@ export function MeshViewer3D({
   dragPlaneNormalRef.current = dragPlaneNormal;
   const onPartDragRef = useRef(onPartDrag);
   onPartDragRef.current = onPartDrag;
+  const onSurfaceDragRef = useRef(onSurfaceDrag);
+  onSurfaceDragRef.current = onSurfaceDrag;
 
   const ctxRef = useRef<{
     renderer: THREE.WebGLRenderer;
@@ -363,6 +402,7 @@ export function MeshViewer3D({
     controls: OrbitControls;
     root: THREE.Group;
     overlay: THREE.Group;
+    guides: THREE.Group;
     bed: THREE.Mesh | null;
     reference: THREE.Group | null;
     grid: THREE.GridHelper;
@@ -387,9 +427,11 @@ export function MeshViewer3D({
     const camera = new THREE.PerspectiveCamera(45, 1, 0.01, 1e6);
     const zUp = upAxis === 'z';
     if (zUp) {
-      // Default TOP view (look down −Z onto XY plane)
-      camera.up.set(0, 1, 0);
-      camera.position.set(0, 0, 120);
+      // Default TOP view (look down −Z onto XY plane). Up stays +Z so orbiting
+      // turns the model about its vertical axis (OrbitControls reads camera.up
+      // once, here); a hair of −Y offset keeps +Y at the top of the screen.
+      camera.up.set(0, 0, 1);
+      camera.position.set(0, -0.12, 120);
     } else {
       camera.up.set(0, 1, 0);
       camera.position.set(80, 60, 100);
@@ -461,6 +503,9 @@ export function MeshViewer3D({
     const overlay = new THREE.Group();
     overlay.name = 'measure-overlay';
     scene.add(overlay);
+    const guideGroup = new THREE.Group();
+    guideGroup.name = 'guides';
+    scene.add(guideGroup);
 
     const resize = () => {
       const w = host.clientWidth || 1;
@@ -478,7 +523,26 @@ export function MeshViewer3D({
     let down: { x: number; y: number; button: number } | null = null;
     let dragging: { index: number } | null = null;
     let partDrag: { partId: string; plane: THREE.Plane } | null = null;
+    let surfDrag = false;
     const planeHit = new THREE.Vector3();
+
+    /** Cursor ray for onSurfaceDrag. */
+    const surfaceDragEvent = (e: PointerEvent, phase: SurfaceDragEvent['phase']): SurfaceDragEvent | null => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      if (rect.width < 1 || rect.height < 1) return null;
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const { origin, direction } = raycaster.ray;
+      return {
+        phase,
+        origin: { x: origin.x, y: origin.y, z: origin.z },
+        dir: { x: direction.x, y: direction.y, z: direction.z },
+        pixelAngle: (2 * Math.tan(((camera.fov * Math.PI) / 180) / 2)) / rect.height,
+        shiftKey: e.shiftKey,
+        altKey: e.altKey,
+      };
+    };
 
     const rayOnPlane = (e: PointerEvent, plane: THREE.Plane) => {
       const rect = renderer.domElement.getBoundingClientRect();
@@ -514,7 +578,8 @@ export function MeshViewer3D({
       const mesh = hit.object as THREE.Mesh;
       const partId = (mesh.userData.partId as string | undefined) ?? (mesh.name === 'bed' ? 'bed' : undefined);
       if (!partId) return null;
-      return { partId, point: hit.point };
+      const normal = hit.face ? hit.face.normal.clone().transformDirection(mesh.matrixWorld) : undefined;
+      return { partId, point: hit.point, normal };
     };
 
     const pickMeasureHandle = (e: PointerEvent): number | null => {
@@ -539,6 +604,20 @@ export function MeshViewer3D({
       down = { x: e.clientX, y: e.clientY, button: e.button };
       if (e.button !== 0) return;
       const idx = pickMeasureHandle(e);
+      if (idx == null && onSurfaceDragRef.current && measureModeRef.current === 'off') {
+        const ev = surfaceDragEvent(e, 'start');
+        if (ev && onSurfaceDragRef.current(ev) === true) {
+          surfDrag = true;
+          controls.enabled = false;
+          e.stopImmediatePropagation();
+          try {
+            renderer.domElement.setPointerCapture(e.pointerId);
+          } catch {
+            /* ignore */
+          }
+          return;
+        }
+      }
       if (idx == null) {
         const grab = draggablePick(e);
         if (!grab) return;
@@ -569,6 +648,19 @@ export function MeshViewer3D({
     };
 
     const onPointerMove = (e: PointerEvent) => {
+      if (surfDrag) {
+        const ev = surfaceDragEvent(e, 'move');
+        if (ev) onSurfaceDragRef.current?.(ev);
+        return;
+      }
+      if (e.buttons === 0 && onSurfaceDragRef.current && measureModeRef.current === 'off') {
+        const ev = surfaceDragEvent(e, 'hover');
+        const cursor = ev ? onSurfaceDragRef.current(ev) : undefined;
+        if (typeof cursor === 'string') {
+          setCursor(cursor);
+          return;
+        }
+      }
       if (partDrag) {
         const hit = rayOnPlane(e, partDrag.plane);
         if (hit) onPartDragRef.current?.({ partId: partDrag.partId, phase: 'move', point: { x: hit.x, y: hit.y, z: hit.z } });
@@ -617,6 +709,19 @@ export function MeshViewer3D({
     };
 
     const onPointerUp = (e: PointerEvent) => {
+      if (surfDrag) {
+        surfDrag = false;
+        const ev = surfaceDragEvent(e, 'end');
+        if (ev) onSurfaceDragRef.current?.(ev);
+        controls.enabled = true;
+        try {
+          renderer.domElement.releasePointerCapture(e.pointerId);
+        } catch {
+          /* ignore */
+        }
+        down = null;
+        return;
+      }
       if (partDrag) {
         const hit = rayOnPlane(e, partDrag.plane);
         const pt = hit ? { x: hit.x, y: hit.y, z: hit.z } : { x: NaN, y: NaN, z: NaN };
@@ -672,6 +777,20 @@ export function MeshViewer3D({
       }
       if (partId === 'bed') return;
 
+      if (surfaceClickRef.current && onSurfaceHitRef.current) {
+        const nrm = picked.normal;
+        onSurfaceHitRef.current({
+          partId,
+          point: { x: picked.point.x, y: picked.point.y, z: picked.point.z },
+          normal: nrm ? { x: nrm.x, y: nrm.y, z: nrm.z } : undefined,
+          shiftKey: e.shiftKey,
+          metaKey: e.metaKey,
+          ctrlKey: e.ctrlKey,
+          altKey: e.altKey,
+        });
+        return;
+      }
+
       onPartClickRef.current?.({
         partId,
         shiftKey: e.shiftKey,
@@ -690,8 +809,14 @@ export function MeshViewer3D({
       upAxis,
       onFaceSelect: (viewDir, up) => {
         const dist = Math.max(camera.position.distanceTo(controls.target), 1);
-        camera.up.copy(up);
+        // Keep camera.up on the world up axis (the orbit axis OrbitControls was
+        // built with). Straight top / bottom views lean a hair away from the
+        // screen-up direction so it still ends up at the top.
+        const worldUp = zUp ? new THREE.Vector3(0, 0, 1) : new THREE.Vector3(0, 1, 0);
+        camera.up.copy(worldUp);
         camera.position.copy(controls.target).addScaledVector(viewDir, dist);
+        const along = viewDir.dot(worldUp);
+        if (Math.abs(along) > 0.999) camera.position.addScaledVector(up, -dist * 1e-3 * Math.sign(along));
         camera.lookAt(controls.target);
         controls.update();
       },
@@ -726,6 +851,7 @@ export function MeshViewer3D({
       controls,
       root,
       overlay,
+      guides: guideGroup,
       bed: null,
       reference: null,
       grid,
@@ -989,13 +1115,10 @@ export function MeshViewer3D({
     const r = Math.max(viewSize.length() * 0.5, 1e-3);
     ctx.controls.target.copy(viewCenter);
     if (ctx.upAxis === 'z') {
-      // TOP: above the plate looking down
-      ctx.camera.up.set(0, 1, 0);
-      ctx.camera.position.set(
-        viewCenter.x,
-        viewCenter.y,
-        viewCenter.z + Math.max(r * 2.15, viewSize.z + r * 1.1)
-      );
+      // TOP: above the plate looking down (+Z stays up for orbiting, see setup)
+      const dist = Math.max(r * 2.15, viewSize.z + r * 1.1);
+      ctx.camera.up.set(0, 0, 1);
+      ctx.camera.position.set(viewCenter.x, viewCenter.y - dist * 1e-3, viewCenter.z + dist);
     } else {
       ctx.camera.up.set(0, 1, 0);
       ctx.camera.position.copy(viewCenter).add(new THREE.Vector3(r * 1.8, r * 1.2, r * 2.2));
@@ -1081,6 +1204,34 @@ export function MeshViewer3D({
       captureTopViewRef.current = null;
     };
   }, [captureTopViewRef]);
+
+  // Guides: app polylines and handles on top of the model
+  useEffect(() => {
+    const ctx = ctxRef.current;
+    if (!ctx) return;
+    while (ctx.guides.children.length) {
+      const child = ctx.guides.children[0] as THREE.Line | THREE.Points;
+      ctx.guides.remove(child);
+      child.geometry.dispose();
+      (child.material as THREE.Material).dispose();
+    }
+    for (const g of guides) {
+      if (g.points.length === 0) continue;
+      const geo = new THREE.BufferGeometry().setFromPoints(g.points.map((q) => new THREE.Vector3(q.x, q.y, q.z)));
+      let obj: THREE.Object3D;
+      if (g.handles) {
+        obj = new THREE.Points(
+          geo,
+          new THREE.PointsMaterial({ color: g.color, size: 9, sizeAttenuation: false, depthTest: false }),
+        );
+      } else {
+        const mat = new THREE.LineBasicMaterial({ color: g.color, depthTest: false });
+        obj = g.closed ? new THREE.LineLoop(geo, mat) : new THREE.Line(geo, mat);
+      }
+      obj.renderOrder = g.handles ? 23 : 22;
+      ctx.guides.add(obj);
+    }
+  }, [guides]);
 
   // Measure overlay: points, line, radius circle
   useEffect(() => {

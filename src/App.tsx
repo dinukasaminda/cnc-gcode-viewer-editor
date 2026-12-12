@@ -11,6 +11,7 @@ const TOOL_COMPONENTS: Record<AppToolId, ComponentType> = {
   hirth: lazy(() => import('./tools/HirthCoupling')),
   assets: lazy(() => import('./tools/ImageAssets')),
   image3d: lazy(() => import('./tools/ImageTo3d')),
+  engrave: lazy(() => import('./tools/ModelEngrave')),
   perfboard: lazy(() => import('./tools/Perfboard')),
   simplify: lazy(() => import('./tools/ModelSimplifier')),
   pcb: lazy(() => import('./tools/PcbGcodeViewer')),
@@ -61,22 +62,7 @@ export default function App() {
           <span className="brand-glyph" aria-hidden="true">D</span>
           {APP_NAME}
         </button>
-        <div className="tool-switcher-tabs" role="tablist">
-          {APP_TOOLS.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              role="tab"
-              aria-selected={route === t.id}
-              className={route === t.id ? 'tool-tab active' : 'tool-tab'}
-              title={t.description}
-              onClick={() => go(t.id)}
-            >
-              <span className="tool-tab-short">{t.short}</span>
-              <span className="tool-tab-label">{t.label}</span>
-            </button>
-          ))}
-        </div>
+        {route !== 'home' && <span className="tool-switcher-current">{APP_TOOLS.find((t) => t.id === route)?.label}</span>}
         {!isDesktop() && (
           <div className="tool-switcher-url mono" title="Current URL">
             {pathForRoute(route)}

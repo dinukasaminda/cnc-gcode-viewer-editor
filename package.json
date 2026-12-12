@@ -15,7 +15,8 @@
     "desktop:dev": "tauri dev",
     "desktop:build": "tauri build",
     "desktop:install": "tauri build --bundles app && rm -rf \"/Applications/Dhorix Prints.app\" && ditto \"src-tauri/target/release/bundle/macos/Dhorix Prints.app\" \"/Applications/Dhorix Prints.app\"",
-    "test:leg": "node scripts/test-robot-leg.ts"
+    "test:leg": "node scripts/test-robot-leg.ts",
+    "test:engrave": "node scripts/test-engrave.ts"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.13.0",

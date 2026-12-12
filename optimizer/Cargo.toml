@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/dpo-core", "crates/dpo-mesh", "crates/dpo-regions", "crates/dpo-io", "crates/dpo-optimize", "crates/dpo-topology", "crates/dpo-robot", "crates/dpo-mcp", "crates/dpo-app", "crates/dpo-desktop"]
+members = ["crates/dpo-core", "crates/dpo-mesh", "crates/dpo-regions", "crates/dpo-io", "crates/dpo-optimize", "crates/dpo-topology", "crates/dpo-robot", "crates/dpo-leg", "crates/dpo-mcp", "crates/dpo-app", "crates/dpo-desktop"]
 resolver = "2"
 
 [workspace.package]
@@ -22,6 +22,7 @@ dpo-io = { path = "crates/dpo-io" }
 dpo-optimize = { path = "crates/dpo-optimize" }
 dpo-topology = { path = "crates/dpo-topology" }
 dpo-robot = { path = "crates/dpo-robot" }
+dpo-leg = { path = "crates/dpo-leg" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
@@ -34,4 +35,7 @@ all = "warn"
 opt-level = 3
 
 [profile.dev.package.dpo-robot]
+opt-level = 3
+
+[profile.dev.package.dpo-leg]
 opt-level = 3
